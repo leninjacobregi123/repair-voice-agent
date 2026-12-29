@@ -37,7 +37,9 @@ HOUR_WORDS = {
     "eleven": 11, "twelve": 12, "fourth": 4, "sixth": 6, "ninth": 9, "eleventh": 11,
 }
 AM_PM = r"[ap]\.? ?m\b\.?"
-HOUR = rf"\b(\d{{1,2}}|{'|'.join(HOUR_WORDS)})(?=\b|{AM_PM})"  # also the 11 in "11am"
+HOUR = rf"\b(?<!\d:)(?<!\d : )(\d{{1,2}}|{'|'.join(HOUR_WORDS)})(?=\b|{AM_PM})"  # also the 11 in "11am", but not the 00 in "9:00"
+NUMBER = rf"(?:\d+|{'|'.join(HOUR_WORDS)})\b"
+HOUSE_NUMBER = re.compile(rf"\bnumber (?:is )?(?:(?:{NUMBER}|to\b)[ ,]*)+")  # "house number two four" is no time
 AFTER_HOUR = rf"(?: ?: ?00)?\s*(?:{AM_PM}|o'? ?clock|hours?)?\s*(?:in the (?:morning|afternoon|evening)|at noon)?\s*"
 TIME_RANGE = re.compile(rf"{HOUR}{AFTER_HOUR}(?:-|–|to|till|until|and|se)\s*{HOUR}", re.IGNORECASE)
 TIME_PHRASE = re.compile(rf"(?:\b(?:and|please|come|from|between|at|by|in) )*{TIME_RANGE.pattern}(?:\s*(?:: ?00|o'? ?clock|hours?|{AM_PM}))*",
@@ -69,18 +71,25 @@ POSITION = {r"\bfirst\b": 0, r"\bsecond\b": 1, r"\bthird\b": 2, r"\blast\b": -1}
 UNSURE = re.compile(r"may ?be|some ?time|any ?time|whenever|not sure|for sure|don'?t know|do not know|never know|"
                     r"no idea|perhaps|depends")
 NEGATION = re.compile(r"\bnot?\b|n't\b")
+ONE_OCLOCK = re.compile(rf"\b(?:at|by|around|after|before|until|till) one\b|\bone\s*(?:o'? ?clock|{AM_PM})")
 
 
 def chosen_from_offer(english: str, offered: list[str]) -> str | None:
     """ "The evening one", "the first one" or "five", but only if it fits exactly one slot we just offered."""
-    english = english.lower()
+    english = HOUSE_NUMBER.sub("", english.lower())
     if not offered or UNSURE.search(english) or NEGATION.search(english):
         return None
+    hours = {_hour(hour) for hour in re.findall(HOUR, english)}
+    both_ends = {slot for ends, slot in HOURS_TO_SLOT.items() if hours >= set(ends)}
+    if both_ends:  # "after two, before four" is as clear as "two to four"
+        return both_ends.pop() if len(both_ends) == 1 else None
     hits = {slot for slot in offered if re.search(PART_OF_DAY[slot], english)}
     hits |= {offered[place] for words, place in POSITION.items()
              if re.search(words, english) and -len(offered) <= place < len(offered)}
-    if not hits and len(english.split()) <= 8:  # in a longer reply a number may belong to the address
-        hits = {slot for slot in offered if names_hour_in(english.replace("one", ""), slot)}
+    if not ONE_OCLOCK.search(english):
+        english = english.replace("one", "")  # "the evening one" names no hour
+    if len(english.split()) <= 8 and re.search(HOUR, english):  # in a longer reply a number may belong to the address
+        hits = {slot for slot in hits or offered if names_hour_in(english, slot)}  # "twelve in the afternoon" is not 2 to 4
     return hits.pop() if len(hits) == 1 else None
 
 

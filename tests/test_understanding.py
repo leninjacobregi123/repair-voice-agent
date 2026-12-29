@@ -30,6 +30,12 @@ def test_a_reply_is_cut_into_its_parts(reply, parts):
      {"intent": "give_details", "problem": "my washing machine makes a terrible noise", "slot": "14-16"}),
     ("The water purifier drips the whole night", None, {"intent": "give_details", "landmark": "none", "danger": False}),
     ("behind the government hospital", "landmark", {"landmark": "behind the government hospital", "problem": "none"}),
+    ("House No. 12 near the temple", "landmark", {"landmark": "house number 12 and near the temple"}),
+    ("Plot No. 1, 2, 3", "landmark", {"landmark": "plot number 1 2 3"}),
+    ("Flat number one to three", "landmark", {"landmark": "flat number one two three", "slot": "none"}),
+    ("Flat No. 2 to 4", "landmark", {"slot": "none"}),  # an address, not a time
+    ("No. 2 to 4 is better", "time", {"slot": "14-16"}),
+    ("There is no one at home", None, {"intent": "not_available"}),
     ("Some time in the afternoon, whenever you like", "time", {"slot": "vague"}),
     ("Sorry, nobody will be at home tomorrow", None, {"intent": "not_available"}),
     ("Please never ring this number again", None, {"intent": "do_not_call"}),

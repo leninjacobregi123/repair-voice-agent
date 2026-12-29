@@ -64,6 +64,14 @@ SURE = 0.75   # how close a reply must be to an example before we rely on it
 ALARM = 0.7   # the same for a danger: better a false alarm than a missed danger
 
 
+def join_house_number(reply: str) -> str:
+    """ "House no. 12" and "plot number 1, 2, 3" are one piece, and "flat number two to four" is no time but a misheard 2 2 4."""
+    number = rules.NUMBER
+    reply = re.sub(rf"(?<=\w )no\. ?(?={number})", "number ", reply, flags=re.IGNORECASE)
+    reply = re.sub(rf"\b({number}), ?(?={number})", r"\1 ", reply, flags=re.IGNORECASE)
+    return re.sub(rf"\b(number {number}) to (?={number})", r"\1 two ", reply, flags=re.IGNORECASE)
+
+
 def split(reply: str) -> list[str]:
     """ "it leaks and my house is near the park" -> ["it leaks", "my house is near the park"] """
     parts = []
@@ -138,6 +146,7 @@ def by_example(reply: str, asked: str | None) -> CustomerReply:
 
 
 def understand(reply: str, asked: str | None = None) -> CustomerReply:
+    reply = join_house_number(reply)
     data = llm.extract(reply) if config.BRAIN == "llm" else by_example(reply, asked)
     exact = rules.exact_slot(reply)
     if exact:

@@ -193,7 +193,7 @@ newer 8.x versions are reported to crash on it. Older boards such as the Pi 4 ca
 ## Limits
 
 - The call runs in Chrome, not over a phone line. A Twilio or Exotel version of `Phone` would add that.
-- It was tested with computer-made voices, and in only two calls with a real one (English and Malayalam). Real voices, accents
+- It was tested with computer-made voices, and in only three calls with a real one (English and Malayalam). Real voices, accents
   and noise will be understood less well.
 - The texts in the 14 languages were written with AI and tested by the app. Native speakers should check them before real use.
 - Maithili and Konkani were tried too, but left out: we found no suitable voice for them, and with borrowed voices the app missed

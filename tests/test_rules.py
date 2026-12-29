@@ -10,7 +10,7 @@ from app import rules
     ("Come from 2:00 to 4:00", "14-16"), ("from 11 to 1", "11-13"), ("eleven a.m. to one p.m.", "11-13"), ("2 se 4 baje", "14-16"),
     ("from 11am to 1pm", "11-13"), ("4pm-6pm", "16-18"), ("11:00am to 1:00pm", "11-13"), ("eleven a. m. to one p. m.", "11-13"),
     ("after lunch", None), ("9 to 11 or 2 to 4", None), ("flat 12, 3 to 7", None), ("before noon", None),
-    ("my phone to 4 people", None),
+    ("my phone to 4 people", None), ("time: 2 to 4", "14-16"), ("4 : 00 to 6 : 00", "16-18"),
 ])
 def test_exact_slot(text, slot):
     assert rules.exact_slot(text) == slot
@@ -55,6 +55,15 @@ def test_normal_problems_are_not_urgent(text):
     ("any time in the afternoon, I am not sure", ["14-16", "16-18"], None),
     ("not the first one", ["14-16", "16-18"], None),
     ("come sometime after lunch maybe", ["14-16", "16-18"], None), ("the evening one", [], None),
+    # Both ends of a slot are named. The translation does not always say "to" or "between".
+    ("at two p. m. by four p. m.", ["14-16", "16-18"], "14-16"), ("after four o'clock before six o'clock", ["14-16", "16-18"], "16-18"),
+    ("eleven o'clock then one o'clock before", ["14-16", "16-18"], "11-13"), ("two, four or six", ["14-16", "16-18"], None),
+    # A house number is no time.
+    ("house number two four, come at five", ["14-16", "16-18"], "16-18"), ("flat number 2 to 4", ["14-16", "16-18"], None),
+    # One hour is named. It must fit the part of the day.
+    ("come at four in the evening", ["14-16", "16-18"], "16-18"), ("come at twelve in the afternoon", ["14-16", "16-18"], None),
+    ("at one in the afternoon", ["14-16", "16-18"], None), ("at one o'clock", ["11-13", "14-16"], "11-13"),
+    ("It will run at 9 : 00.", ["11-13", "14-16"], None), ("the one in the evening", ["11-13", "16-18"], "16-18"),
 ])
 def test_choice_from_offered_slots(text, offered, slot):
     assert rules.chosen_from_offer(text, offered) == slot
