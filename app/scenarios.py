@@ -1,4 +1,8 @@
-"""Scripted customers. None = silence. Expected = (call outcome, schedule action, sent to human)."""
+"""Scripted customers. None = silence. Expected = (call outcome, schedule action, sent to human).
+
+The replies of the test cases are translated in data/languages, so every case can be played in every language.
+"""
+from app.languages import LANGUAGES
 
 # case number: (title, customer id, replies, expected)
 CASES = {
@@ -21,6 +25,12 @@ CASES = {
         ["1", "Do not call me again"], ("do_not_call", "hold", True)),
 }
 
+
+def replies(number: int, language: str = "en") -> list[str | None]:
+    """What the customer of a test case says, in the given language."""
+    return [LANGUAGES[language]["cases"].get(reply, reply) for reply in CASES[number][2]]
+
+
 # customer id: replies for the full-day demo (10 booked, then 4 waiting)
 FULL_DAY = {
     1: ["1", "Washing machine is not spinning, near City Mall, 9 to 11 is fine"],
@@ -31,10 +41,10 @@ FULL_DAY = {
     6: ["1", "There is a burning smell from the fridge"],
     7: ["1", "Actually, I will not be home"],
     8: ["1", "How much does an AC gas refill cost?", "AC is not cooling, near SBI bank"],
-    9: ["7", "1", "machine se paani leak ho raha hai, Ram mandir ke paas"],
+    9: ["7", "1", "வாஷிங் மெஷினில் தண்ணீர் கசிகிறது, பெரிய கோவில் பக்கத்தில்"],
     10: ["1", "Do not call me again"],
-    11: ["1", "Fridge is making a loud noise, opposite the post office"],
-    12: ["1", "मशीन चालू नहीं हो रही, बस स्टैंड के पास"],
+    11: ["1", "ഫ്രിഡ്ജ് വലിയ ശബ്ദം ഉണ്ടാക്കുന്നു, പോസ്റ്റ് ഓഫീസിന് എതിർവശത്ത്"],
+    12: ["1", "مشین چالو نہیں ہو رہی، بس اسٹینڈ کے پاس"],
     13: [None, None],
-    14: ["1", "AC remote is not working, behind Apollo hospital"],
+    14: ["1", "এসির রিমোট কাজ করছে না, হাসপাতালের পিছনে"],
 }

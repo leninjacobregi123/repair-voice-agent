@@ -1,13 +1,22 @@
 # Flow diagram
 
-## The live call (`app/page.html`, `app/web.py`, `app/speech.py`)
+## The live call (`app/page`, `app/web.py`)
+
+Everything inside the box runs on one small device, without internet.
 
 ```mermaid
 flowchart LR
-    Y([You]) <-->|voice and keys| P["Page in Chrome<br/>speech to text"]
-    P <-->|messages over a WebSocket| W["WebPhone<br/>dial, say, listen, hang_up"]
-    W <--> G["Agents<br/>LangGraph"]
-    W --- T["Piper<br/>text to speech"]
+    Y([Customer]) <-->|voice and keys| P["Page in Chrome"]
+    subgraph D["The device"]
+        W["WebPhone<br/>dial, say, listen, hang_up"]
+        W -->|"sound"| H["Ear: has the customer finished?<br/>Speech recognition (hearing.py)"]
+        H -->|"words"| T["Translation into English<br/>(translation.py)"]
+        T --> G["Agents<br/>LangGraph"]
+        G -->|"key of a fixed sentence"| L["Language file<br/>(data/languages)"]
+        L -->|"sentence in the customer's language"| V["Voice (speech.py)"]
+        V -->|"sound"| W
+    end
+    P <-->|"sound and messages<br/>over a WebSocket"| W
 ```
 
 ## The day (main graph, `app/main_graph.py`)
@@ -35,7 +44,7 @@ flowchart TD
     A -->|cancel, hung up, or tries used up| Z[close_call]
     K -->|something missing, slot full or vague| B["detail_agent<br/>asks one question"]
     K -->|complete, or still unclear| Z
-    B -->|reply| U["understand<br/>danger words, then LLM to JSON"]
+    B -->|reply| U["understand<br/>danger words, then reply to JSON"]
     B -->|silence| K
     B -->|hung up| Z
     U -->|details| K

@@ -13,14 +13,14 @@ BOOKED = [
     (6, "John Mathew", "en", "fridge", 3, "11-13"),
     (7, "Fatima Khan", "en", "television", 1, "14-16"),
     (8, "Deepak Joshi", "en", "air conditioner", 2, "14-16"),
-    (9, "Meena Iyer", "hi", "washing machine", 1, "16-18"),
+    (9, "Meena Iyer", "ta", "washing machine", 1, "16-18"),
     (10, "Karan Mehta", "en", "microwave", 2, "16-18"),
 ]
 WAITING = [
-    (11, "Pooja Nair", "en", "fridge"),
-    (12, "Imran Ali", "hi", "washing machine"),
+    (11, "Pooja Nair", "ml", "fridge"),
+    (12, "Imran Ali", "ur", "washing machine"),
     (13, "Lakshmi Menon", "en", "television"),
-    (14, "Arjun Das", "en", "air conditioner"),
+    (14, "Arjun Das", "bn", "air conditioner"),
 ]
 
 

@@ -1,23 +1,25 @@
-"""Checks against the real model. Run: pytest tests/live_llm.py  (needs Ollama, about a minute)"""
+"""The large brain with its real language model. Run: pytest tests/live_llm.py  (needs Ollama, about a minute)"""
 import json
 
 import pytest
 
-from app import config, llm, rag
+from app import config, rag
+from app.understanding import understand
 
 SAMPLES = [json.loads(line)["messages"]
            for line in (config.ROOT / "data" / "finetune_samples.jsonl").read_text().splitlines()]
 
 
 @pytest.fixture(autouse=True)
-def fresh_data():
+def fresh_data(monkeypatch):
     """No database needed here."""
+    monkeypatch.setattr(config, "BRAIN", "llm")
 
 
 @pytest.mark.parametrize("messages", SAMPLES, ids=[m[1]["content"][:30] for m in SAMPLES])
 def test_extracts_unseen_replies(messages):
     """None of these replies appear in the prompt examples."""
-    want, got = json.loads(messages[2]["content"]), llm.extract(messages[1]["content"])
+    want, got = json.loads(messages[2]["content"]), understand(messages[1]["content"])
     assert (got.intent, got.slot, got.danger) == (want["intent"], want["slot"], want["danger"]), got
     assert (got.question_en == "none") == (want["question_en"] == "none"), got
 
@@ -33,29 +35,29 @@ def test_extracts_unseen_replies(messages):
     ("प्लग से आग निकली", True),
 ])
 def test_a_hurry_is_not_a_danger(reply, danger):
-    assert llm.extract(reply).danger is danger
+    assert understand(reply).danger is danger
 
 
 def test_details_and_question_in_one_reply():
-    got = llm.extract("AC not cooling, near SBI bank, how much will the repair cost?")
+    got = understand("AC not cooling, near SBI bank, how much will the repair cost?")
     assert "none" not in (got.problem, got.landmark, got.question_en), got
 
 
 def test_short_answers():
-    assert llm.extract("near City Mall").landmark.lower() != "none"
-    assert llm.extract("2 to 4").slot == "14-16"
+    assert understand("near City Mall").landmark.lower() != "none"
+    assert understand("2 to 4").slot == "14-16"
 
 
-@pytest.mark.parametrize("question, language, fact", [
-    ("How much is the visit fee?", "en", "299"),
-    ("How much does an AC gas refill cost?", "en", "2500"),
-    ("Do you accept UPI?", "hi", "UPI"),
-    ("Do you work on Sundays?", "hi", "रविवार"),
-    ("Is there a guarantee on the repair?", "en", "30 day"),
-    ("Is there a charge to cancel?", "en", "free"),
+@pytest.mark.parametrize("question, title", [
+    ("How much is the visit fee?", "Visit fee"),
+    ("How much does an AC gas refill cost?", "Price of AC gas refill"),
+    ("Do you accept UPI?", "Payment methods"),
+    ("Do you work on Sundays?", "Working days and hours"),
+    ("Is there a guarantee on the repair?", "Repair warranty"),
+    ("Is there a charge to cancel?", "Cancellation policy"),
 ])
-def test_faq_answers_what_it_knows(question, language, fact):
-    assert fact in (rag.answer(question, language) or "no answer")
+def test_faq_answers_what_it_knows(question, title):
+    assert rag.find_answer(question, "") == title
 
 
 @pytest.mark.parametrize("question", [
@@ -68,4 +70,4 @@ def test_faq_answers_what_it_knows(question, language, fact):
     "Do you sell second hand fridges?",
 ])
 def test_faq_admits_what_it_does_not_know(question):
-    assert rag.answer(question, "en") is None
+    assert rag.find_answer(question, "") is None

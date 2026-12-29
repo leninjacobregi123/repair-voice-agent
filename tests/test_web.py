@@ -1,21 +1,54 @@
-"""The live call without a browser: messages in, messages out. The voice itself is faked."""
+"""The live call without a browser: messages in, messages out. Voice, detector and recogniser are faked."""
 import threading
 
 import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from app import db, speech, web
+from app import db, hearing, speech, web
 from app.web import WebPhone
 
-VISIT = {"name": "Asha Rao", "appliance": "fridge", "language": "en"}
+VISIT = {"customer_id": 1, "name": "Asha Rao", "appliance": "fridge", "language": "en"}
 ALL = {"problem": "not cooling", "landmark": "City Mall"}
+TALK = b"talk" * 800  # a tenth of a second of sound
+
+
+class FakeEar:
+    """Speech is finished after the second piece of sound. Pieces of zeros are silence."""
+    pieces = 0
+    state = "waiting"
+
+    def __init__(self, menu):
+        pass
+
+    def add(self, piece):
+        self.pieces += 1
+        if any(piece):
+            self.state = "finished" if self.pieces > 1 else "speaking"
+        return self.state
+
+    def seconds(self):
+        return self.pieces * 0.1
+
+    def reply(self):
+        return "the sound"
 
 
 @pytest.fixture(autouse=True)
-def silent_voice(monkeypatch):
+def no_real_sound(monkeypatch):
     monkeypatch.setattr(speech, "synthesize", lambda text, language: (b"wav", 0.1))
+    monkeypatch.setattr(hearing, "load", lambda language: None)
+    monkeypatch.setattr(hearing, "Ear", FakeEar)
     monkeypatch.setattr(web, "PAUSE_BETWEEN_CALLS", 0)
+
+
+@pytest.fixture
+def hears(monkeypatch):
+    """hears("yes", "no"): what the recogniser understands, one text per reply."""
+    def install(*texts):
+        texts = iter(texts)
+        monkeypatch.setattr(hearing, "transcribe", lambda sound, language, hints=None: next(texts))
+    return install
 
 
 class Page:
@@ -30,66 +63,87 @@ class Page:
         self.sent.append(message["type"])
         if message["type"] in ("ring", "say", "listen") and self.replies:
             for reply in self.replies.pop(0):
-                self.phone.receive({"turn": message["turn"], **reply})
+                if isinstance(reply, bytes):
+                    self.phone.hear(reply)
+                else:
+                    self.phone.receive({"turn": message["turn"], **reply})
+
+    def dial(self):
+        return self.phone.dial(VISIT, "Hello")
+
+    def say(self, text="Hello"):
+        self.phone.say(text, text, [])
 
 
-def test_answer_talk_and_reply():
-    page = Page([{"type": "answer"}], [{"type": "spoken"}], [{"type": "heard", "text": "yes"}])
-    assert page.phone.dial(VISIT)
-    page.phone.say("Hello")
+ANSWER, DECLINE, SPOKEN, HANG_UP = ({"type": t} for t in ("answer", "decline", "spoken", "hangup"))
+
+
+def test_answer_talk_and_reply(hears):
+    hears("yes")
+    page = Page([ANSWER], [SPOKEN], [TALK, TALK])
+    assert page.dial()
+    page.say()
     assert page.phone.listen() == "yes"
-    assert page.sent == ["ring", "say", "listen", "wait"]
+    assert page.sent == ["ring", "say", "listen", "heard"]
 
 
 def test_decline_is_not_connected():
-    page = Page([{"type": "decline"}])
-    assert not page.phone.dial(VISIT) and page.sent == ["ring", "missed"]
+    page = Page([DECLINE])
+    assert not page.dial() and page.sent == ["ring", "missed"]
 
 
 def test_second_try_can_be_answered():
-    page = Page([{"type": "decline"}], [{"type": "answer"}])
-    assert not page.phone.dial(VISIT) and page.phone.dial(VISIT)
+    page = Page([DECLINE], [ANSWER])
+    assert not page.dial() and page.dial()
     assert page.sent == ["ring", "missed", "ring"]
 
 
 def test_ringing_ends_by_itself(monkeypatch):
     monkeypatch.setattr(web, "RING_SECONDS", 0.05)
-    assert not Page().phone.dial(VISIT)
+    assert not Page().dial()
 
 
 def test_key_during_the_menu_stops_the_agent_and_counts_as_the_reply():
-    page = Page([{"type": "answer"}], [{"type": "key", "key": "1"}])
-    page.phone.dial(VISIT)
-    page.phone.say("Press 1 to confirm")
-    page.phone.say("this is skipped")
+    page = Page([ANSWER], [{"type": "key", "key": "1"}])
+    page.dial()
+    page.say("Press 1 to confirm")
+    page.say("this is skipped")
     assert page.phone.listen() == "1" and page.sent == ["ring", "say"]
 
 
-def test_late_reply_to_an_earlier_question_is_ignored():
-    page = Page([{"type": "answer"}],
-                [{"type": "heard", "text": "too late", "turn": 1}, {"type": "heard", "text": "on time"}])
-    page.phone.dial(VISIT)
-    assert page.phone.listen() == "on time"
+def test_a_key_while_listening_counts_as_the_reply():
+    page = Page([ANSWER], [TALK, {"type": "key", "key": "2"}])
+    page.dial()
+    assert page.phone.listen() == "2" and page.sent == ["ring", "listen"]
 
 
-def test_silence_and_hang_up_are_different():
-    page = Page([{"type": "answer"}], [{"type": "silence", "text": ""}], [{"type": "hangup"}])
-    page.phone.dial(VISIT)
+def test_late_messages_to_an_earlier_question_are_ignored():
+    page = Page([ANSWER], [{"type": "key", "key": "9", "turn": 1}, {"type": "key", "key": "1"}])
+    page.dial()
+    assert page.phone.listen() == "1"
+
+
+def test_silence_and_hang_up_are_different(monkeypatch):
+    monkeypatch.setattr(web, "SILENCE_SECONDS", 0.25)
+    page = Page([ANSWER], [bytes(3200)] * 3, [HANG_UP])
+    page.dial()
     assert page.phone.listen() is None and page.phone.connected
     assert page.phone.listen() is None and not page.phone.connected
+    assert page.sent == ["ring", "listen", "heard", "listen"]
 
 
-def test_voice_without_words_is_not_silence():
-    page = Page([{"type": "answer"}], [{"type": "heard", "text": ""}])
-    page.phone.dial(VISIT)
-    assert page.phone.listen() == "" and page.sent == ["ring", "listen"]
+def test_voice_without_words_is_not_silence(hears):
+    hears("")
+    page = Page([ANSWER], [TALK, TALK])
+    page.dial()
+    assert page.phone.listen() == ""
 
 
 def test_hanging_up_while_the_agent_talks_frees_it_at_once():
-    page = Page([{"type": "answer"}])
-    page.phone.dial(VISIT)
-    threading.Timer(0.05, page.phone.receive, [{"type": "hangup"}]).start()
-    page.phone.say("A long sentence")
+    page = Page([ANSWER])
+    page.dial()
+    threading.Timer(0.05, page.phone.receive, [HANG_UP]).start()
+    page.say("A long sentence")
     assert not page.phone.connected
 
 
@@ -116,10 +170,11 @@ def test_other_host_names_are_refused():
     assert client.get("http://evil.example/").status_code == 400
 
 
-def test_whole_call_through_the_page(fake_llm, monkeypatch):
+def test_whole_call_through_the_page(fake_model, hears, monkeypatch):
     monkeypatch.setattr(web, "warm_up", lambda: None)
-    fake_llm({"ok": ALL, "hello": {}})
-    seen, replies = [], iter(["Press 1", "ok"])
+    fake_model({"ok": ALL})
+    hears("ok")
+    seen, replies = [], iter(["Press 1", "speak"])
     with connect() as page:
         while (message := page.receive_json())["type"] != "ready":
             seen.append(message["type"])
@@ -132,14 +187,31 @@ def test_whole_call_through_the_page(fake_llm, monkeypatch):
             elif message["type"] == "say":
                 page.send_json({"type": "spoken", "turn": turn})
             elif message["type"] == "listen":
-                reply = next(replies)
-                page.send_json({"type": "key", "turn": turn, "key": "1"} if reply == "Press 1"
-                               else {"type": "heard", "turn": turn, "text": reply})
+                if next(replies) == "Press 1":
+                    page.send_json({"type": "key", "turn": turn, "key": "1"})
+                else:
+                    page.send_bytes(TALK)
+                    page.send_bytes(TALK)
             elif message.get("decision"):
                 decision = message["decision"]
     assert (decision["action"], decision["outcome"]) == ("keep", "confirmed")
     assert "error" not in seen and seen[:2] == ["hello", "board"]
     assert db.get_visit(2)["language"] == "en"  # the page's choice replaced Hindi
+
+
+@pytest.mark.parametrize("line, shown", [({"text": "confirm"}, ""), ({"text": "हाँ", "english": "yes"}, "yes")])
+def test_only_another_language_gets_a_translation(line, shown):
+    sent = []
+    web.Session(sent.append)._show_step("calling_agent", {"heard": None, "transcript": [{"who": "customer", **line}]})
+    assert sent[0]["english"] == shown
+
+
+@pytest.mark.parametrize("tracing, words", [(False, "no internet"), (True, "traces go to LangSmith")])
+def test_the_page_says_if_something_leaves_the_device(monkeypatch, tracing, words):
+    monkeypatch.setattr(web, "warm_up", lambda: None)
+    monkeypatch.setattr(web, "tracing_is_enabled", lambda: tracing)
+    with connect() as page:
+        assert words in receive(page, "ready")["text"]
 
 
 def test_start_up_problems_are_shown_on_the_page(monkeypatch):
@@ -159,10 +231,9 @@ def test_the_day_cannot_be_reset_while_another_page_is_in_a_call(monkeypatch):
         assert "in a call" in receive(page, "error")["text"]
 
 
-def test_stop_during_the_pause_means_nobody_else_is_called(fake_llm, monkeypatch):
+def test_stop_during_the_pause_means_nobody_else_is_called(monkeypatch):
     monkeypatch.setattr(web, "warm_up", lambda: None)
     monkeypatch.setattr(web, "PAUSE_BETWEEN_CALLS", 5)
-    fake_llm({"hello": {}})
     rings = 0
     with connect() as page:
         page.send_json({"type": "start", "visits": [1, 2, 3], "language": None, "waiting": True, "fresh": True})
@@ -177,9 +248,8 @@ def test_stop_during_the_pause_means_nobody_else_is_called(fake_llm, monkeypatch
     assert rings == 1
 
 
-def test_closing_the_page_ends_the_call(fake_llm, monkeypatch):
+def test_closing_the_page_ends_the_call(monkeypatch):
     monkeypatch.setattr(web, "warm_up", lambda: None)
-    fake_llm({"hello": {}})
     with connect() as page:
         page.send_json({"type": "start", "visits": [1, 2], "language": None, "waiting": True, "fresh": True})
         page.send_json({"type": "answer", "turn": receive(page, "ring")["turn"]})
@@ -189,9 +259,8 @@ def test_closing_the_page_ends_the_call(fake_llm, monkeypatch):
     assert (case["visit_id"], case["outcome"], case["human"]) == (1, "hung_up", True)
 
 
-def test_closing_the_page_while_it_rings_does_not_ring_again(fake_llm, monkeypatch):
+def test_closing_the_page_while_it_rings_does_not_ring_again(monkeypatch):
     monkeypatch.setattr(web, "warm_up", lambda: None)
-    fake_llm({"hello": {}})
     with connect() as page:
         page.send_json({"type": "start", "visits": [1, 2], "language": None, "waiting": True, "fresh": True})
         receive(page, "ring")
@@ -199,12 +268,12 @@ def test_closing_the_page_while_it_rings_does_not_ring_again(fake_llm, monkeypat
     web.ONE_CALL.release()
 
 
-@pytest.mark.parametrize("text, language, spoken", [
-    ("tomorrow, 09-11.", "en", "tomorrow, 9 to 11 in the morning."),
-    ("कल 14-16 बजे", "hi", "कल दोपहर 2 से 4 बजे"),
-    ("14-16 or 16-18", "en", "2 to 4 in the afternoon or 4 to 6 in the evening"),
-    ("fridge की रिपेयर, Vikram Singh", "hi", "फ्रिज की रिपेयर, विक्रम सिंह"),
-    ("costs Rs 2500.", "en", "costs 2500 rupees."),
-])
-def test_text_is_made_speakable(text, language, spoken):
-    assert speech.speakable(text, language) == spoken
+def test_choosing_a_language_says_hello_in_it(monkeypatch):
+    monkeypatch.setattr(web, "warm_up", lambda: None)
+    said = []
+    monkeypatch.setattr(speech, "synthesize", lambda text, language: said.append((text, language)) or (b"wav", 0.1))
+    with connect() as page:
+        receive(page, "ready")
+        page.send_json({"type": "greet", "language": "ta"})
+        receive(page, "greeting")
+    assert said == [("வணக்கம்", "ta")]

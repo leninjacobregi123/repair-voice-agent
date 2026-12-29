@@ -1,70 +1,89 @@
-  AGENT    : Hello Asha Rao, this is the automated assistant of your repair service. Your washing machine visit is booked for tomorrow, 09-11. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  AGENT    : Hello Asha Rao, this is the automated assistant of your repair service. Your washing machine visit is booked for tomorrow, 9 to 11 in the morning. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
   CUSTOMER : 1
   AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your washing machine?
   CUSTOMER : Washing machine is not spinning, near City Mall, 9 to 11 is fine
-  AGENT    : Your visit is confirmed for tomorrow, 09-11. Thank you!
-  AGENT    : नमस्ते Vikram Singh, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। fridge की रिपेयर विज़िट कल 09-11 बजे है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+  AGENT    : Your visit is confirmed for tomorrow, 9 to 11 in the morning. Thank you!
+  AGENT    : नमस्ते विक्रम सिंह, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। फ्रिज की रिपेयर विज़िट कल सुबह 9 से 11 बजे है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+             (Hello Vikram Singh, this is the automated assistant of your repair service. Your fridge visit is booked for tomorrow, 9 to 11 in the morning. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.)
   CUSTOMER : 3
-  AGENT    : ठीक है, समय बदल देते हैं। इनमें से कौन सा समय ठीक रहेगा: 14-16 या 16-18?
+  AGENT    : ठीक है, समय बदल देते हैं। इनमें से कौन सा समय ठीक रहेगा: दोपहर 2 से 4 बजे या शाम 4 से 6 बजे?
+             (Sure, let us change the time. Which of these times suits you: 2 to 4 in the afternoon or 4 to 6 in the evening?)
   CUSTOMER : फ्रिज ठंडा नहीं कर रहा है, शिव मंदिर के पास, दोपहर 2 से 4 बजे
-  AGENT    : हो गया, आपकी विज़िट अब कल 14-16 बजे है। धन्यवाद!
-  AGENT    : Hello Neha Gupta, this is the automated assistant of your repair service. Your microwave visit is booked for tomorrow, 09-11. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  AGENT    : हो गया, आपकी विज़िट अब कल दोपहर 2 से 4 बजे है। धन्यवाद!
+             (Done, your visit is now tomorrow, 2 to 4 in the afternoon. Thank you!)
+  AGENT    : Hello Neha Gupta, this is the automated assistant of your repair service. Your microwave visit is booked for tomorrow, 9 to 11 in the morning. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
   CUSTOMER : 2
   AGENT    : Your visit is cancelled, free of charge. Thank you.
-  (phone rings, nobody answers)
-  (phone rings, nobody answers)
-  AGENT    : नमस्ते Sunita Devi, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। water purifier की रिपेयर विज़िट कल 11-13 बजे है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+             (phone rings, nobody answers)
+             (phone rings, nobody answers)
+  AGENT    : नमस्ते सुनीता देवी, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। वॉटर प्यूरीफायर की रिपेयर विज़िट कल दोपहर 11 से 1 बजे है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+             (Hello Sunita Devi, this is the automated assistant of your repair service. Your water purifier visit is booked for tomorrow, 11 to 1 around noon. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.)
   CUSTOMER : 1
-  AGENT    : धन्यवाद। अगर कोई और समय ठीक लगे, तो बता दीजिए। water purifier में क्या समस्या है?
+  AGENT    : धन्यवाद। अगर कोई और समय ठीक लगे, तो बता दीजिए। वॉटर प्यूरीफायर में क्या समस्या है?
+             (Thank you. If another time suits you better, just tell me. What is the problem with your water purifier?)
   CUSTOMER : पानी का फिल्टर खराब है, सरकारी स्कूल के सामने
-  AGENT    : आपकी विज़िट कल 11-13 बजे पक्की है। धन्यवाद!
-  AGENT    : Hello John Mathew, this is the automated assistant of your repair service. Your fridge visit is booked for tomorrow, 11-13. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  AGENT    : आपकी विज़िट कल दोपहर 11 से 1 बजे पक्की है। धन्यवाद!
+             (Your visit is confirmed for tomorrow, 11 to 1 around noon. Thank you!)
+  AGENT    : Hello John Mathew, this is the automated assistant of your repair service. Your fridge visit is booked for tomorrow, 11 to 1 around noon. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
   CUSTOMER : 1
   AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your fridge?
   CUSTOMER : There is a burning smell from the fridge
   AGENT    : Please stop using the appliance. If it is safe, switch it off and unplug it. I am alerting a colleague right now.
-  AGENT    : Hello Fatima Khan, this is the automated assistant of your repair service. Your television visit is booked for tomorrow, 14-16. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  AGENT    : Hello Fatima Khan, this is the automated assistant of your repair service. Your television visit is booked for tomorrow, 2 to 4 in the afternoon. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
   CUSTOMER : 1
   AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your television?
   CUSTOMER : Actually, I will not be home
   AGENT    : No problem, no one will come tomorrow. A colleague will call to fix a new date.
-  AGENT    : Hello Deepak Joshi, this is the automated assistant of your repair service. Your air conditioner visit is booked for tomorrow, 14-16. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  AGENT    : Hello Deepak Joshi, this is the automated assistant of your repair service. Your air conditioner visit is booked for tomorrow, 2 to 4 in the afternoon. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
   CUSTOMER : 1
   AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your air conditioner?
   CUSTOMER : How much does an AC gas refill cost?
-  AGENT    : An AC gas refill costs Rs 2500.
+  AGENT    : An AC gas refill costs 2500 rupees.
   AGENT    : What is the problem with your air conditioner?
   CUSTOMER : AC is not cooling, near SBI bank
-  AGENT    : Your visit is confirmed for tomorrow, 14-16. Thank you!
-  AGENT    : नमस्ते Meena Iyer, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। washing machine की रिपेयर विज़िट कल 16-18 बजे है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+  AGENT    : Your visit is confirmed for tomorrow, 2 to 4 in the afternoon. Thank you!
+  AGENT    : வணக்கம் மீனா ஐயர், நான் உங்கள் ரிப்பேர் சர்வீஸின் தானியங்கி உதவியாளர் பேசுகிறேன். உங்கள் வாஷிங் மெஷின் ரிப்பேர் நாளை மாலை 4 முதல் 6 மணிக்குள் பதிவு செய்யப்பட்டுள்ளது. நாளைய வருகையை உறுதி செய்ய 1, ரத்து செய்ய 2, நேரத்தை மாற்ற 3 அழுத்துங்கள். அல்லது உறுதி செய்யுங்கள், ரத்து செய்யுங்கள், நேரத்தை மாற்றுங்கள் என்று சொல்லுங்கள்.
+             (Hello Meena Iyer, this is the automated assistant of your repair service. Your washing machine visit is booked for tomorrow, 4 to 6 in the evening. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.)
   CUSTOMER : 7
-  AGENT    : माफ़ कीजिए, यह विकल्प सही नहीं है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+  AGENT    : மன்னிக்கவும், அது சரியான தேர்வு அல்ல. நாளைய வருகையை உறுதி செய்ய 1, ரத்து செய்ய 2, நேரத்தை மாற்ற 3 அழுத்துங்கள். அல்லது உறுதி செய்யுங்கள், ரத்து செய்யுங்கள், நேரத்தை மாற்றுங்கள் என்று சொல்லுங்கள்.
+             (Sorry, that is not a valid choice. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.)
   CUSTOMER : 1
-  AGENT    : धन्यवाद। अगर कोई और समय ठीक लगे, तो बता दीजिए। washing machine में क्या समस्या है?
-  CUSTOMER : machine se paani leak ho raha hai, Ram mandir ke paas
-  AGENT    : आपकी विज़िट कल 16-18 बजे पक्की है। धन्यवाद!
-  AGENT    : Hello Karan Mehta, this is the automated assistant of your repair service. Your microwave visit is booked for tomorrow, 16-18. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  AGENT    : நன்றி. வேறு நேரம் வசதியாக இருந்தால் சொல்லுங்கள். உங்கள் வாஷிங் மெஷின், அதில் என்ன பிரச்சனை?
+             (Thank you. If another time suits you better, just tell me. What is the problem with your washing machine?)
+  CUSTOMER : வாஷிங் மெஷினில் தண்ணீர் கசிகிறது, பெரிய கோவில் பக்கத்தில்
+  AGENT    : உறுதி செய்துவிட்டேன். டெக்னீஷியன் நாளை மாலை 4 முதல் 6 மணிக்குள் வருவார். நன்றி!
+             (Your visit is confirmed for tomorrow, 4 to 6 in the evening. Thank you!)
+  AGENT    : Hello Karan Mehta, this is the automated assistant of your repair service. Your microwave visit is booked for tomorrow, 4 to 6 in the evening. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
   CUSTOMER : 1
   AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your microwave?
   CUSTOMER : Do not call me again
   AGENT    : Understood, we will not call you again. Goodbye.
-  AGENT    : Hello Pooja Nair, this is the automated assistant of your repair service. A visit for your fridge is now possible tomorrow, 09-11. Press 1 to take it, 2 to decline, 3 for another time. Or just say confirm, cancel or change.
+  AGENT    : നമസ്കാരം പൂജ നായർ, ഞാൻ നിങ്ങളുടെ റിപ്പയർ സർവീസിന്റെ ഓട്ടോമാറ്റിക് അസിസ്റ്റന്റ് ആണ്. നിങ്ങളുടെ ഫ്രിഡ്ജ് റിപ്പയറിന് നാളെ രാവിലെ 9 മണിക്കും 11 മണിക്കും ഇടയിൽ ഒരു സമയം ഒഴിവുണ്ട്. ഈ സമയം വേണമെങ്കിൽ 1, വേണ്ടെങ്കിൽ 2, മറ്റൊരു സമയം വേണമെങ്കിൽ 3 അമർത്തുക. അല്ലെങ്കിൽ ഉറപ്പിക്കൂ, റദ്ദാക്കൂ, സമയം മാറ്റൂ എന്ന് പറയുക.
+             (Hello Pooja Nair, this is the automated assistant of your repair service. A visit for your fridge is now possible tomorrow, 9 to 11 in the morning. Press 1 to take it, 2 to decline, 3 for another time. Or just say confirm, cancel or change.)
   CUSTOMER : 1
-  AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your fridge?
-  CUSTOMER : Fridge is making a loud noise, opposite the post office
-  AGENT    : Your visit is confirmed for tomorrow, 09-11. Thank you!
-  AGENT    : नमस्ते Imran Ali, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। washing machine की रिपेयर के लिए कल 09-11 बजे का समय खाली हुआ है। लेने के लिए 1, मना करने के लिए 2, दूसरे समय के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+  AGENT    : നന്ദി. മറ്റൊരു സമയമാണ് സൗകര്യമെങ്കിൽ പറയൂ. നിങ്ങളുടെ ഫ്രിഡ്ജ്, അതിന് എന്താണ് പ്രശ്നം?
+             (Thank you. If another time suits you better, just tell me. What is the problem with your fridge?)
+  CUSTOMER : ഫ്രിഡ്ജ് വലിയ ശബ്ദം ഉണ്ടാക്കുന്നു, പോസ്റ്റ് ഓഫീസിന് എതിർവശത്ത്
+  AGENT    : നിങ്ങളുടെ സന്ദർശനം ഉറപ്പിച്ചു. ടെക്നീഷ്യൻ നാളെ രാവിലെ 9 മണിക്കും 11 മണിക്കും ഇടയിൽ വരും. നന്ദി!
+             (Your visit is confirmed for tomorrow, 9 to 11 in the morning. Thank you!)
+  AGENT    : السلام علیکم عمران علی، میں آپ کی ریپیئر سروس کی خودکار اسسٹنٹ بول رہی ہوں۔ واشنگ مشین کی مرمت کے لیے کل صبح 9 سے 11 بجے کا وقت خالی ہوا ہے۔ یہ وقت لینے کے لیے 1، نہ لینے کے لیے 2، دوسرے وقت کے لیے 3 دبائیں۔ یا بس بولیے: تصدیق کریں، کینسل کریں، یا وقت بدلیں۔
+             (Hello Imran Ali, this is the automated assistant of your repair service. A visit for your washing machine is now possible tomorrow, 9 to 11 in the morning. Press 1 to take it, 2 to decline, 3 for another time. Or just say confirm, cancel or change.)
   CUSTOMER : 1
-  AGENT    : धन्यवाद। अगर कोई और समय ठीक लगे, तो बता दीजिए। washing machine में क्या समस्या है?
-  CUSTOMER : मशीन चालू नहीं हो रही, बस स्टैंड के पास
-  AGENT    : आपकी विज़िट कल 09-11 बजे पक्की है। धन्यवाद!
-  (phone rings, nobody answers)
-  (phone rings, nobody answers)
-  AGENT    : Hello Arjun Das, this is the automated assistant of your repair service. A visit for your air conditioner is now possible tomorrow, 14-16. Press 1 to take it, 2 to decline, 3 for another time. Or just say confirm, cancel or change.
+  AGENT    : شکریہ۔ اگر کوئی اور وقت مناسب ہو تو بتا دیجیے۔ واشنگ مشین میں کیا مسئلہ ہے؟
+             (Thank you. If another time suits you better, just tell me. What is the problem with your washing machine?)
+  CUSTOMER : مشین چالو نہیں ہو رہی، بس اسٹینڈ کے پاس
+  AGENT    : آپ کی وزٹ پکی ہو گئی۔ ٹیکنیشن کل صبح 9 سے 11 بجے آئیں گے۔ شکریہ!
+             (Your visit is confirmed for tomorrow, 9 to 11 in the morning. Thank you!)
+             (phone rings, nobody answers)
+             (phone rings, nobody answers)
+  AGENT    : নমস্কার অর্জুন দাস, আমি আপনার রিপেয়ার সার্ভিসের অটোমেটিক অ্যাসিস্ট্যান্ট বলছি। আপনার এসি মেরামতের জন্য আগামীকাল দুপুর 2টো থেকে 4টের মধ্যে একটি সময় খালি হয়েছে। সময়টা নিতে 1, না নিতে 2, অন্য সময়ের জন্য 3 টিপুন। অথবা শুধু বলুন: নিশ্চিত করুন, বাতিল করুন, বা সময় বদলান।
+             (Hello Arjun Das, this is the automated assistant of your repair service. A visit for your air conditioner is now possible tomorrow, 2 to 4 in the afternoon. Press 1 to take it, 2 to decline, 3 for another time. Or just say confirm, cancel or change.)
   CUSTOMER : 1
-  AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your air conditioner?
-  CUSTOMER : AC remote is not working, behind Apollo hospital
-  AGENT    : Your visit is confirmed for tomorrow, 14-16. Thank you!
+  AGENT    : ধন্যবাদ। অন্য কোনো সময় সুবিধা হলে বলুন। আপনার এসি, এতে কী সমস্যা হচ্ছে?
+             (Thank you. If another time suits you better, just tell me. What is the problem with your air conditioner?)
+  CUSTOMER : এসির রিমোট কাজ করছে না, হাসপাতালের পিছনে
+  AGENT    : আপনার ভিজিট নিশ্চিত হয়েছে। টেকনিশিয়ান আগামীকাল দুপুর 2টো থেকে 4টের মধ্যে আসবেন। ধন্যবাদ!
+             (Your visit is confirmed for tomorrow, 2 to 4 in the afternoon. Thank you!)
 
 DECISIONS
   Asha Rao       keep     -      Customer confirmed 9 to 11 am

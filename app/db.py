@@ -155,7 +155,7 @@ def board() -> dict:
     """What the live page shows: tomorrow's visits, the technicians and the waiting list."""
     with pg() as conn:
         visits = conn.execute(
-            "SELECT v.id, c.name, c.language, c.do_not_call, v.appliance, v.problem, v.landmark, v.source, v.status, "
+            "SELECT v.id, c.id AS customer_id, c.name, c.language, c.do_not_call, v.appliance, v.problem, v.landmark, v.source, v.status, "
             "s.slot, s.technician_id, s.status AS slot_status, s.reason FROM visits v "
             "JOIN customers c ON c.id = v.customer_id LEFT JOIN schedule s ON s.visit_id = v.id "
             "WHERE v.visit_date = CURRENT_DATE + 1 ORDER BY v.id").fetchall()

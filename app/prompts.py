@@ -9,7 +9,8 @@ from app.models import CustomerReply, FaqChoice
 
 SYSTEM = """You work for a home appliance repair service. Every message is one of two tasks.
 
-TASK "Customer said": extract data from ONE reply by a customer (Hindi, Hinglish or English). \
+TASK "Customer said": extract data from ONE reply by a customer (English, a rough translation \
+into English, Hindi or Hinglish). \
 Never guess: write "none" for anything not said.
 intent: give_details = states a problem, a landmark or when to come, even roughly; \
 not_available = nobody will be home, or cancels; do_not_call = wants no more calls; \
@@ -57,7 +58,7 @@ EXAMPLES = [
     _reply("कल हम बाहर जा रहे हैं", "not_available"),
     _reply("shaam ko kabhi bhi aa jao", "give_details", slot="vague"),
     _reply("Please remove my number", "do_not_call"),
-    _reply("टीवी से धुआं निकल रहा है", "give_details", "smoke coming from TV", danger=True),
+    _reply("There is smoke from the TV", "give_details", "smoke coming from TV", danger=True),
     _reply("Ek minute ruko", "unclear"),
     _reply("Warranty milti hai kya?", "ask_question", question="Is there a warranty?"),
     _question([FEE, FILTER, HOURS], "What will I have to pay to get my TV fixed?", "none"),

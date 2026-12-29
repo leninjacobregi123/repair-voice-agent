@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS customers (
     id          INT PRIMARY KEY,
     name        TEXT NOT NULL,
     phone       TEXT NOT NULL UNIQUE,
-    language    TEXT NOT NULL CHECK (language IN ('en', 'hi')),
+    language    TEXT NOT NULL,  -- a file name in data/languages, such as 'hi'
     do_not_call BOOLEAN NOT NULL DEFAULT FALSE
 );
 
@@ -79,19 +79,19 @@ ORDER BY t.name, s.slot;
 ```
 
 ```text
- technician | slot  |   customer   |    appliance    |                 problem                  |          landmark          |  status   |                                                      reason
-------------+-------+--------------+-----------------+------------------------------------------+----------------------------+-----------+-------------------------------------------------------------------------------------------------------------------
- Amit       | 09-11 | Asha Rao     | washing machine | washing machine not spinning             | near City Mall             | confirmed | Customer confirmed 9 to 11 am
- Amit       | 11-13 | Ravi Kumar   | air conditioner |                                          |                            | held      | Needs a human: no answer after 2 tries; 11 am to 1 pm held, technician not sent
- Amit       | 14-16 | Arjun Das    | air conditioner | AC remote not working                    | behind Apollo hospital     | confirmed | Customer confirmed 2 to 4 pm
- Amit       | 16-18 | Meena Iyer   | washing machine | water leaking from machine               | Ram mandir ke paas         | confirmed | Customer confirmed 4 to 6 pm
- Bala       | 09-11 | Pooja Nair   | fridge          | fridge making loud noise                 | opposite the post office   | confirmed | Customer confirmed 9 to 11 am
- Bala       | 11-13 | Sunita Devi  | water purifier  | water filter is broken                   | opposite government school | confirmed | Customer confirmed 11 am to 1 pm
- Bala       | 14-16 | Deepak Joshi | air conditioner | AC not cooling                           | near SBI bank              | confirmed | Customer confirmed 2 to 4 pm
- Bala       | 16-18 | Karan Mehta  | microwave       |                                          |                            | held      | Needs a human: customer opted out: "Do not call me again"; 4 to 6 pm held, technician not sent
- Chitra     | 09-11 | Imran Ali    | washing machine | machine not working                      | near stand                 | confirmed | Customer confirmed 9 to 11 am
- Chitra     | 11-13 | John Mathew  | fridge          | There is a burning smell from the fridge |                            | held      | Urgent: safety risk reported: "There is a burning smell from the fridge"; 11 am to 1 pm held, technician not sent
- Chitra     | 14-16 | Vikram Singh | fridge          | fridge not cooling                       | shiv mandir                | confirmed | Customer chose 2 to 4 pm
+ technician | slot  |   customer   |    appliance    |                 problem                  |           landmark            |  status   |                                                      reason
+------------+-------+--------------+-----------------+------------------------------------------+-------------------------------+-----------+-------------------------------------------------------------------------------------------------------------------
+ Amit       | 09-11 | Asha Rao     | washing machine | washing machine is not spinning          | near city mall                | confirmed | Customer confirmed 9 to 11 am
+ Amit       | 11-13 | Ravi Kumar   | air conditioner |                                          |                               | held      | Needs a human: no answer after 2 tries; 11 am to 1 pm held, technician not sent
+ Amit       | 14-16 | Arjun Das    | air conditioner | ac's remote is not working               | behind the hospital           | confirmed | Customer confirmed 2 to 4 pm
+ Amit       | 16-18 | Meena Iyer   | washing machine | water leaking from washing machine       | near big temple               | confirmed | Customer confirmed 4 to 6 pm
+ Bala       | 09-11 | Pooja Nair   | fridge          | the fridge makes a big noise             | opposite the post office      | confirmed | Customer confirmed 9 to 11 am
+ Bala       | 11-13 | Sunita Devi  | water purifier  | water filter is bad                      | in front of government school | confirmed | Customer confirmed 11 am to 1 pm
+ Bala       | 14-16 | Deepak Joshi | air conditioner | ac is not cooling                        | near sbi bank                 | confirmed | Customer confirmed 2 to 4 pm
+ Bala       | 16-18 | Karan Mehta  | microwave       |                                          |                               | held      | Needs a human: customer opted out: "Do not call me again"; 4 to 6 pm held, technician not sent
+ Chitra     | 09-11 | Imran Ali    | washing machine | the machine is not turning on            | near the bus stand            | confirmed | Customer confirmed 9 to 11 am
+ Chitra     | 11-13 | John Mathew  | fridge          | There is a burning smell from the fridge |                               | held      | Urgent: safety risk reported: "There is a burning smell from the fridge"; 11 am to 1 pm held, technician not sent
+ Chitra     | 14-16 | Vikram Singh | fridge          | the fridge is not cooling                | near the shiva temple         | confirmed | Customer chose 2 to 4 pm
 (11 rows)
 ```
 
@@ -107,15 +107,17 @@ DETAIL:  Key (technician_id, visit_date, slot)=(1, 2026-12-30, 09-11) already ex
 
 ```js
 {
-  _id: ObjectId('6b335c4f0ad981e376b88d51'),
-  run_id: 'full-day-2d6511',
+  _id: ObjectId('6b33c04ef4d804a5ce0e0f0a'),
+  run_id: 'full-day-83c96d',
   visit_id: 2,
   customer: 'Vikram Singh',
+  language: 'hi',
   outcome: 'rescheduled',
   transcript: [
     {
       who: 'agent',
-      text: 'नमस्ते Vikram Singh, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। fridge की रिपेयर विज़िट कल 09-11 बजे है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।'
+      text: 'नमस्ते विक्रम सिंह, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। फ्रिज की रिपेयर विज़िट कल सुबह 9 से 11 बजे है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।',
+      english: "Hello Vikram Singh, this is the automated assistant of your repair service. Your fridge visit is booked for tomorrow, 9 to 11 in the morning. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change."
     },
     {
       who: 'customer',
@@ -123,31 +125,34 @@ DETAIL:  Key (technician_id, visit_date, slot)=(1, 2026-12-30, 09-11) already ex
     },
     {
       who: 'agent',
-      text: 'ठीक है, समय बदल देते हैं। इनमें से कौन सा समय ठीक रहेगा: 14-16 या 16-18?'
+      text: 'ठीक है, समय बदल देते हैं। इनमें से कौन सा समय ठीक रहेगा: दोपहर 2 से 4 बजे या शाम 4 से 6 बजे?',
+      english: 'Sure, let us change the time. Which of these times suits you: 2 to 4 in the afternoon or 4 to 6 in the evening?'
     },
     {
       who: 'customer',
-      text: 'फ्रिज ठंडा नहीं कर रहा है, शिव मंदिर के पास, दोपहर 2 से 4 बजे'
+      text: 'फ्रिज ठंडा नहीं कर रहा है, शिव मंदिर के पास, दोपहर 2 से 4 बजे',
+      english: 'The fridge is not cooling at 2 to 4 pm near the Shiva temple.'
     },
     {
       who: 'agent',
-      text: 'हो गया, आपकी विज़िट अब कल 14-16 बजे है। धन्यवाद!'
+      text: 'हो गया, आपकी विज़िट अब कल दोपहर 2 से 4 बजे है। धन्यवाद!',
+      english: 'Done, your visit is now tomorrow, 2 to 4 in the afternoon. Thank you!'
     }
   ],
   extracted: [
     {
-      reply: 'फ्रिज ठंडा नहीं कर रहा है, शिव मंदिर के पास, दोपहर 2 से 4 बजे',
+      reply: 'The fridge is not cooling at 2 to 4 pm near the Shiva temple.',
       json: {
         intent: 'give_details',
-        problem: 'fridge not cooling',
-        landmark: 'shiv mandir',
+        problem: 'the fridge is not cooling',
+        landmark: 'near the shiva temple',
         slot: '14-16',
         danger: false,
         question_en: 'none'
       }
     }
   ],
-  created_at: ISODate('2026-12-29T07:07:59.323Z')
+  created_at: ISODate('2026-12-29T14:14:38.015Z')
 }
 ```
 

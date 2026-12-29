@@ -1,57 +1,50 @@
 """RAG: answer a question from data/faq.md, or admit that the answer is not there.
 
-The LLM only picks which retrieved section answers the question. The agent then reads that section
-word for word. When the LLM wrote the answer itself, it once turned Rs 2500 into Rs 250.
+The search only picks a section of the FAQ. The agent then reads the fixed answer in the customer's language.
+When a language model wrote the answer itself, it once turned Rs 2500 into Rs 250.
 """
+import re
 from functools import lru_cache
 
-from fastembed import TextEmbedding
 from langchain_core.documents import Document
-from langchain_core.embeddings import Embeddings
 from langchain_core.vectorstores import InMemoryVectorStore
+from langsmith import traceable
 
-from app import config
-from app.llm import chat_model
-from app.models import FaqChoice
-from app.prompts import PROMPT, question_task
+from app import config, llm
+from app.embeddings import LocalEmbeddings
 
-
-class LocalEmbeddings(Embeddings):
-    """Small embedding model inside this process, on the CPU. Serving it from Ollama made Ollama swap
-    the chat model out of GPU memory, which added about 6 seconds to every question."""
-
-    def __init__(self):
-        self.model = TextEmbedding(config.EMBED_MODEL, cache_dir=str(config.ROOT / ".models"))
-
-    def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return [v.tolist() for v in self.model.embed(texts)]
-
-    def embed_query(self, text: str) -> list[float]:
-        return next(iter(self.model.query_embed(text))).tolist()
+NOT_HERE = "Not in this FAQ"  # the section with typical questions that must go to a human
+CLOSE_ENOUGH = 0.7            # how close a question must be to one in the FAQ
+# A price is only read out if the question names that job, and the job fits the appliance that they talk about or have
+# booked. "A new drum" must not get the price of drum cleaning, and a fridge must not get the price for an AC.
+JOB = {"Price of AC gas refill": (r"\bgas\b", r"\bac\b|air condition"),
+       "Price of washing machine cleaning": (r"clean", r"wash|\bdrum\b"),
+       "Price of water purifier filter change": (r"filter", r"purifier|water")}
 
 
 @lru_cache
-def retriever():
-    """One document per FAQ heading: each section is already a single small topic."""
-    docs = []
-    for section in (config.ROOT / "data" / "faq.md").read_text().split("## ")[1:]:
-        title, en, hi = section.strip().splitlines()
-        en, hi = en.removeprefix("en: "), hi.removeprefix("hi: ")
-        docs.append(Document(page_content=f"{title}: {en}", metadata={"en": en, "hi": hi}))
-    store = InMemoryVectorStore(LocalEmbeddings())
-    store.add_documents(docs)
-    return store.as_retriever(search_kwargs={"k": 3})
+def _stores() -> tuple[InMemoryVectorStore, InMemoryVectorStore]:
+    """The typical questions, and the answers. Both know the title of their section."""
+    questions, answers = [], []
+    for section in (config.ROOT / "data" / "faq.md").read_text().split("\n## ")[1:]:
+        title, *lines = section.strip().splitlines()
+        for line in lines:
+            if line.startswith("- "):
+                questions.append(Document(page_content=line[2:], metadata={"title": title}))
+            else:
+                answers.append(Document(page_content=f"{title}: {line}", metadata={"title": title}))
+    embeddings = LocalEmbeddings()
+    return InMemoryVectorStore.from_documents(questions, embeddings), InMemoryVectorStore.from_documents(answers, embeddings)
 
 
-def answer(question_en: str, language: str) -> str | None:
-    """The FAQ text in the customer's language, or None if the FAQ does not cover the question.
-
-    `question_en` is already in English because the embedding model is weak in Hindi.
-    """
-    docs = retriever().invoke(question_en)
-    chain = PROMPT | chat_model().with_structured_output(FaqChoice, method="json_schema")
-    task = question_task([d.page_content for d in docs], question_en)
-    choice = chain.invoke({"task": task}, {"run_name": "faq_pick_section"})
-    if not choice.answerable or choice.section == "none":
+@traceable(run_type="retriever", name="faq_search")
+def find_answer(question: str, appliance: str) -> str | None:
+    """The title of the FAQ section that answers an English question, or None if there is none."""
+    questions, answers = _stores()
+    if config.BRAIN == "llm":
+        return llm.pick_section(question, answers.similarity_search(question, k=3))
+    nearest, similarity = questions.similarity_search_with_score(question, k=1)[0]
+    title = nearest.metadata["title"]
+    if title == NOT_HERE or similarity < CLOSE_ENOUGH:
         return None
-    return docs[int(choice.section) - 1].metadata[language]
+    return title if all(re.search(word, f"{question} {appliance}".lower()) for word in JOB.get(title, ())) else None

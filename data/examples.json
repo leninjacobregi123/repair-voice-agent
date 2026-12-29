@@ -1,0 +1,55 @@
+{
+ "problem": [
+    "the machine does not start", "it is not working", "it stops in the middle", "it makes a strange noise",
+    "water is dripping from the bottom", "the machine is leaking", "it leaks", "the display is blank",
+    "the picture is not clear", "the picture is not coming on the tv",
+    "it does not heat the food", "the door does not close", "there is no sound", "the remote does not respond",
+    "the water does not drain", "the water tastes bad", "it has a bad smell", "the room does not get cold",
+    "ice builds up inside", "it keeps switching off", "a button is broken", "the motor has failed",
+    "there is no current", "the power went off", "the light is off", "the light is not burning",
+    "the clothes don't smoke properly", "it does not turn", "the clothes stay dirty",
+    "the gas is out", "the gas is low", "the gas is finished and must be filled",
+    "the filter must be changed", "the compressor has failed", "the fire is not cooling down"
+ ],
+ "danger": [
+    "flames came out of the plug", "there is smoke", "it smells of burning", "it gave me an electric shock",
+    "sparks are flying", "the cable has melted", "the wire is burnt", "it exploded", "it smells of gas",
+    "I feel current when I touch it", "the plug is too hot to touch"
+ ],
+ "landmark": [
+    "near the bus stop", "opposite the school", "behind the market", "next to the park",
+    "in front of the police station", "beside the mosque", "close to the airport", "the building at the corner",
+    "the temple", "the church", "the state bank", "the hospital", "the shopping mall", "the statue in the square",
+    "the big tree", "the blue house", "the water tank", "the medical shop", "the bridge", "the petrol pump",
+    "the fire station", "MG Road", "my house is beside the temple", "we live near the old market",
+    "I live next to the bus depot", "I stay near the market"
+ ],
+ "vague": [
+    "come in the evening", "any time is fine", "whenever it suits you", "sometime in the morning",
+    "I do not know what time", "I am not sure", "later in the day", "come after breakfast", "come early",
+    "come quickly", "come any time of the day", "at night", "after seven", "before noon", "I do not mind", "any of them"
+ ],
+ "not_available": [
+    "nobody will be at home", "we are going out of town", "I am not there tomorrow", "we will be away",
+    "I am travelling", "please cancel the visit", "I do not need the repair any more", "do not come tomorrow",
+    "the house will be locked", "come on another day", "it is already repaired", "I have sold it",
+    "we have to attend a function", "we are going somewhere tomorrow", "someone has repaired it already",
+    "I have to go to a function", "I bought a new one", "there is no need to come", "I cannot be at home tomorrow"
+ ],
+ "do_not_call": [
+    "do not phone me again", "stop calling this number", "delete my number", "take me off your list",
+    "I do not want any more calls", "do not disturb me"
+ ],
+ "question": [
+    "what does it cost", "who are you", "who is coming", "when will he arrive", "do you repair phones",
+    "is there a discount", "how long does it take", "can you come today", "will you bring spare parts",
+    "why are you calling", "how do I pay", "is there a warranty", "can I talk to a person",
+    "what time will you come"
+ ],
+ "unclear": [
+    "one moment please", "hold on", "hello", "let me check", "I will think about it", "yes", "okay", "hmm",
+    "thank you", "what did you say", "please say that again", "I cannot hear you", "speak louder",
+    "I did not understand", "I am busy now", "I am driving", "what", "can you hear me", "pardon", "sorry",
+    "I am at work in a meeting", "please come on time"
+ ]
+}

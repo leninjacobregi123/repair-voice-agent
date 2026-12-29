@@ -1,0 +1,19 @@
+{
+  "Gowtham-Docglasses-AI/indictrans2-indic-en-dist-200M-ONNX-int8": "a353e6fc42adf3b4a0396cacf73e672f8d867ee9",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-bn-onnx": "46053d8f1c1b1ed12eb1b34f3f7ccf8512fb08b1",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-gu-onnx": "2042e7df6f2cbcffc4c1046b2122da77ad5d8ceb",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-hi-onnx": "8960b8611af5b8c375d442d52907360176410c8b",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-kn-onnx": "55b6f618ade2fc7cf8127f1c6778ea069961fb8c",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ml-onnx": "e3c79c0a33835432119fd27bf7d53a40138a6401",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-mr-onnx": "b738dbf822f12c57ae8d9ea46c9fa9a52f977060",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ne-onnx": "5b29dcf7cf27dfc6dbd2e5d2f72583cb9001ddb6",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-or-onnx": "d22557deb8610706dcd841b10ff5edeab9ec4b64",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-pa-onnx": "a02bd2a0b75d41bd26c9f1e6d7e520a8f83f468d",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx": "10e43940d12106763c3aebe1922b70d37fc0c6fd",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-te-onnx": "d952dec2a1d256a1569cdfc9a9615cba05a1a2e3",
+  "OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ur-onnx": "c93610bb4c08642b1e48b6f17b2141d5446898fc",
+  "OpenVoiceOS-Model-Exports/nvidia-parakeet-tdt_ctc-110m-onnx": "40cd0e28e787fc8a2635abf5258e0f886b5304a9",
+  "onnx-community/silero-vad": "e71cae966052b992a7eca6b17738916ce0eca4ec",
+  "parismitaglobalsolutions/indicconformer-sherpa-onnx": "9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+  "rhasspy/piper-voices": "b35e8d70c72a6e090b48d2886a80bce91d8a9593"
+}

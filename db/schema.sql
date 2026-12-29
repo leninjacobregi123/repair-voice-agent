@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS customers (
     id          INT PRIMARY KEY,
     name        TEXT NOT NULL,
     phone       TEXT NOT NULL UNIQUE,
-    language    TEXT NOT NULL CHECK (language IN ('en', 'hi')),
+    language    TEXT NOT NULL,  -- a file name in data/languages, such as 'hi'
     do_not_call BOOLEAN NOT NULL DEFAULT FALSE
 );
 

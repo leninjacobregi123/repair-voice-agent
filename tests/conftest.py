@@ -1,4 +1,7 @@
-"""Unit tests use their own databases and never call the LLM."""
+"""Unit tests use their own databases and fake AI models, so they are fast and always give the same result.
+
+test_understanding.py uses the real small model. The files live_*.py need more models and are started by hand.
+"""
 import os
 
 os.environ["POSTGRES_URL"] = "postgresql://repair:repair@127.0.0.1:5440/repair_test"
@@ -8,7 +11,7 @@ os.environ["LANGSMITH_TRACING"] = "false"
 import psycopg
 import pytest
 
-from app import config, llm, rag
+from app import call_graph, config, rag
 from app.models import CustomerReply
 from app.seed import seed
 
@@ -26,12 +29,18 @@ def fresh_data():
     seed()
 
 
+@pytest.fixture(autouse=True)
+def everybody_speaks_english(monkeypatch):
+    """No translation model is needed: each customer's reply is used as it is."""
+    monkeypatch.setattr(call_graph, "to_english", lambda text, language: text)
+
+
 @pytest.fixture
-def fake_llm(monkeypatch):
-    """fake_llm({"reply text": {...fields}}) replaces the model with fixed answers."""
+def fake_model(monkeypatch):
+    """fake_model({"reply text": {...fields}}, faq=title) replaces the AI models with fixed answers."""
     def install(replies: dict, faq: str | None = None):
         base = {"intent": "give_details", "problem": "none", "landmark": "none", "slot": "none",
                 "danger": False, "question_en": "none"}
-        monkeypatch.setattr(llm, "extract", lambda text: CustomerReply(**{**base, **replies[text]}))
-        monkeypatch.setattr(rag, "answer", lambda q, lang: faq)
+        monkeypatch.setattr(call_graph, "read_reply", lambda text, asked: CustomerReply(**{**base, **replies[text]}))
+        monkeypatch.setattr(rag, "find_answer", lambda question, appliance: faq)
     return install

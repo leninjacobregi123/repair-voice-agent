@@ -1,0 +1,173 @@
+{
+  "name": "English",
+  "english": "English",
+  "greeting": "Hello",
+  "screen": {
+    "confirm": "confirm",
+    "cancel": "cancel",
+    "change": "change time",
+    "speaking": "The agent is speaking",
+    "listening": "Speak, or press a key",
+    "thinking": "One moment"
+  },
+  "slots": {
+    "09-11": "9 to 11 in the morning",
+    "11-13": "11 to 1 around noon",
+    "14-16": "2 to 4 in the afternoon",
+    "16-18": "4 to 6 in the evening"
+  },
+  "or": " or ",
+  "appliances": {
+    "washing machine": "washing machine",
+    "fridge": "fridge",
+    "microwave": "microwave",
+    "air conditioner": "air conditioner",
+    "water purifier": "water purifier",
+    "television": "television"
+  },
+  "names": {},
+  "say": {
+    "greeting": "Hello {name}, this is the automated assistant of your repair service. Your {appliance} visit is booked for tomorrow, {slot}.",
+    "options": "Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.",
+    "waiting_greeting": "Hello {name}, this is the automated assistant of your repair service. A visit for your {appliance} is now possible tomorrow, {slot}.",
+    "waiting_options": "Press 1 to take it, 2 to decline, 3 for another time. Or just say confirm, cancel or change.",
+    "invalid": "Sorry, that is not a valid choice.",
+    "again": "Sorry, I did not catch that.",
+    "exact": "I need an exact time.",
+    "key_confirm": "Thank you. If another time suits you better, just tell me.",
+    "key_reschedule": "Sure, let us change the time.",
+    "slot_ok": "Okay, {slot}.",
+    "ask_problem": "What is the problem with your {appliance}?",
+    "ask_landmark": "What landmark is near your address?",
+    "ask_slot": "Which of these times suits you: {slots}?",
+    "press_slot": "You can also press 1 for the first one, 2 for the second, and so on.",
+    "slot_full": "Sorry, {slot} is full. I can offer {slots}. Which one do you want?",
+    "faq_unknown": "I do not have that information, so I will ask a colleague to call you with the answer.",
+    "no_answer": "I cannot hear you, so a colleague will call you. Goodbye.",
+    "confirmed": "Your visit is confirmed for tomorrow, {slot}. Thank you!",
+    "rescheduled": "Done, your visit is now tomorrow, {slot}. Thank you!",
+    "cancelled": "Your visit is cancelled, free of charge. Thank you.",
+    "waiting_cancelled": "No problem, I will not book that time. Thank you.",
+    "not_home": "No problem, no one will come tomorrow. A colleague will call to fix a new date.",
+    "wrong_key": "I could not get your choice. A colleague will call you.",
+    "unclear": "Let me have a colleague call you to settle the details.",
+    "urgent": "Please stop using the appliance. If it is safe, switch it off and unplug it. I am alerting a colleague right now.",
+    "do_not_call": "Understood, we will not call you again. Goodbye.",
+    "system_error": "Sorry, we have a technical problem. A colleague will call you."
+  },
+  "faq": {
+    "Who is calling": "This is the automated assistant of your home appliance repair service. I am calling about your repair visit.",
+    "Visit fee": "The visit and inspection fee is 299 rupees. It is waived if you go ahead with the repair.",
+    "Working days and hours": "Technicians work Monday to Saturday, 9 am to 6 pm. We are closed on Sunday.",
+    "Payment methods": "You can pay by cash, UPI or debit card after the work is finished.",
+    "Repair warranty": "Every repair has a 30 day warranty on labour. Replaced parts have a 90 day warranty.",
+    "Appliances covered": "We repair fridges, washing machines, air conditioners, microwaves, televisions and water purifiers.",
+    "Cancellation policy": "Cancelling or rescheduling a visit is free of charge.",
+    "Price of AC gas refill": "An AC gas refill costs 2500 rupees.",
+    "Price of washing machine cleaning": "A washing machine drum cleaning costs 499 rupees.",
+    "Price of water purifier filter change": "A water purifier filter change costs 850 rupees."
+  },
+  "menu": {
+    "confirm": [
+      "1",
+      "one",
+      "yes",
+      "yeah",
+      "ok",
+      "okay",
+      "confirm",
+      "confirmed"
+    ],
+    "cancel": [
+      "2",
+      "two",
+      "cancel",
+      "cancelled",
+      "canceled"
+    ],
+    "reschedule": [
+      "3",
+      "three",
+      "reschedule",
+      "rescheduled",
+      "change",
+      "changed"
+    ],
+    "filler": [
+      "please",
+      "press",
+      "number",
+      "option",
+      "i want to",
+      "i would like to",
+      "it",
+      "the",
+      "my",
+      "visit",
+      "time",
+      "just",
+      "that"
+    ],
+    "no_choice": [
+      "hello",
+      "who is this",
+      "what",
+      "wait",
+      "speak up",
+      "one minute",
+      "no",
+      "say that again",
+      "not now"
+    ]
+  },
+  "clearer": {
+    " A sea ": " AC ",
+    " a sea ": " AC ",
+    " my sea ": " my AC ",
+    " My sea ": " My AC ",
+    " my acid ": " my AC ",
+    " My acid ": " My AC ",
+    " sea is ": " AC is ",
+    " sea isn't ": " AC isn't ",
+    " sea does ": " AC does ",
+    " sea doesn't ": " AC doesn't ",
+    " sea has ": " AC has ",
+    " sea makes ": " AC makes ",
+    " sea was ": " AC was ",
+    " SE ": " AC ",
+    " SC ": " AC ",
+    " Esbi ": " SBI ",
+    " Nar ": " near ",
+    " nar ": " near ",
+    " neeare ": " near "
+  },
+  "danger": [
+    "smoke",
+    "smoking",
+    "burning",
+    "burnt",
+    "spark",
+    "flames",
+    "electric shock",
+    "a shock",
+    "gas leak",
+    "leaking gas",
+    "on fire",
+    "caught fire",
+    "explo"
+  ],
+  "ends_call": [
+    "not be home",
+    "not at home",
+    "do not call me"
+  ],
+  "cases": {},
+  "models": {
+    "hearing": [
+      "OpenVoiceOS-Model-Exports/nvidia-parakeet-tdt_ctc-110m-onnx",
+      "model.int8.onnx",
+      "vocab.txt"
+    ],
+    "voice": "en_US-kristin-medium"
+  }
+}

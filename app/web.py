@@ -1,10 +1,12 @@
 """Live voice calls in the browser. Start with: python -m app live
 
-The page (page.html) is the customer's phone. It rings, plays the agent's voice, and sends back key presses or
-the words it heard. WebPhone turns those messages into the dial(), say() and listen() that the agents already use.
+The page (app/page) is the customer's phone. It rings, plays the agent's voice, and sends back key presses and
+the sound of the microphone. WebPhone turns those messages into the dial(), say() and listen() that the agents use.
+All speech recognition, translation and voices run here on the device, not in the browser or in the cloud.
 """
 import asyncio
 import base64
+import json
 import logging
 import queue
 import threading
@@ -17,16 +19,19 @@ import uvicorn
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from langsmith.utils import tracing_is_enabled
 
-from app import config, db, llm, rag, scenarios, speech
+from app import config, db, downloads, hearing, llm, rag, scenarios, speech, translation, understanding
+from app.languages import LANGUAGES
 from app.main_graph import run
-from app.messages import text
+from app.memory import give_back
 from app.phone import Phone
 from app.seed import seed
 
 log = logging.getLogger(__name__)
 RING_SECONDS = 25
-SILENCE_SECONDS = 9        # the page reports silence after this long without a word
+SILENCE_SECONDS = 9        # this long without a word counts as silence
 MAX_TURN_SECONDS = 120     # safety limit in case the page never answers
 PAUSE_BETWEEN_CALLS = 2.5  # before the phone rings again
 ONE_CALL = threading.Lock()  # two open pages share one database, so their calls take turns
@@ -40,6 +45,7 @@ class WebPhone(Phone):
         self.inbox = queue.Queue()
         self.turn = 0
         self.key = None         # pressed while the agent was still talking
+        self.keys = []          # what the keys 1, 2, 3 mean at the moment
         self.page_open = True
 
     def receive(self, message: dict) -> None:
@@ -53,35 +59,50 @@ class WebPhone(Phone):
         self.page_open = False
         self.receive({"type": "hangup"})
 
-    def dial(self, visit: dict) -> bool:
+    def hear(self, sound: bytes) -> None:
+        """Called by the server for every piece of sound, ten times a second while the customer may speak."""
+        self.inbox.put({"type": "sound", "sound": sound, "turn": self.turn})
+
+    def dial(self, visit: dict, first_words: str) -> bool:
         if not self.connected and self.page_open:
             if self.turn:  # nobody answered the first time
                 time.sleep(PAUSE_BETWEEN_CALLS)
             self.language = visit["language"]
-            self._tell("ring", name=visit["name"], appliance=visit["appliance"], language=self.language)
+            for prepare, *args in ((speech.synthesize, first_words, self.language), (hearing.load, self.language)):
+                threading.Thread(target=prepare, args=args, daemon=True).start()  # ready before the customer answers
+            self._tell("ring", name=visit["name"], appliance=visit["appliance"], language=self.language,
+                       customer=visit["customer_id"])
             self.connected = self._wait({"answer", "decline"}, RING_SECONDS)["type"] == "answer"
             if not self.connected:
                 self._tell("missed")
         return self.connected
 
-    def say(self, text: str) -> None:
+    def say(self, text: str, english: str, keys: list[str]) -> None:
+        self.keys = keys
         if self.key:
             return  # the customer has already pressed a key, so stop talking
-        spoken = speech.speakable(text, self.language)
-        audio, seconds = speech.synthesize(spoken, self.language)
-        self._tell("say", text=spoken, audio=base64.b64encode(audio).decode())
+        audio, seconds = speech.synthesize(text, self.language)
+        self._tell("say", text=text, english=english if english != text else "", keys=keys,
+                   audio=base64.b64encode(audio).decode())
         self.key = self._wait({"spoken", "key"}, seconds + 15).get("key")
 
-    def listen(self) -> str | None:
+    def listen(self, hints: dict[str, list[str]] | None = None) -> str | None:
         if self.key:
             key, self.key = self.key, None
             return key
-        self._tell("listen", language=self.language, seconds=SILENCE_SECONDS)
-        reply = self._wait({"heard", "key", "silence"}, MAX_TURN_SECONDS)
-        if reply.get("text"):
-            audio, _ = speech.synthesize(text("wait", self.language), self.language)
-            self._tell("wait", audio=base64.b64encode(audio).decode())  # fills the pause while the agents think
-        return reply["text"] if reply["type"] == "heard" else reply.get("key")  # None: silence or hung up
+        self._tell("listen", language=self.language, seconds=SILENCE_SECONDS, keys=self.keys)
+        ear = hearing.Ear(menu=bool(hints))
+        while ear.state != "finished":
+            message = self._wait({"sound", "key"}, MAX_TURN_SECONDS)
+            if message["type"] != "sound":
+                return message.get("key")  # None if the customer hung up
+            if ear.add(message["sound"]) == "waiting" and ear.seconds() > SILENCE_SECONDS:
+                self._tell("heard", text=None)
+                return None
+        start = time.monotonic()
+        words = hearing.transcribe(ear.reply(), self.language, hints)
+        self._tell("heard", text=words, seconds=round(time.monotonic() - start, 2))
+        return words
 
     def hang_up(self) -> None:
         if self.connected:
@@ -126,8 +147,14 @@ class Session:
             self.stop.set()
         elif kind == "reset" and not self.running:
             self._guard(self._reset)
+        elif kind == "greet":
+            self._guard(self._greet, message["language"])
         elif phone := self.phone:  # read once: the call's thread clears it when the call ends
             phone.receive(message)
+
+    def hear(self, sound: bytes) -> None:
+        if phone := self.phone:
+            phone.hear(sound)
 
     def close(self) -> None:
         """The page is gone: end the call and make no more."""
@@ -137,6 +164,11 @@ class Session:
 
     def show_board(self) -> None:
         self.send({"type": "board", **db.board(), "human": db.human_cases()})
+
+    def _greet(self, language: str) -> None:
+        """Say hello in the language that was picked on the page."""
+        audio, _ = speech.synthesize(LANGUAGES[language]["greeting"], language)
+        self.send({"type": "greeting", "audio": base64.b64encode(audio).decode()})
 
     def _reset(self) -> None:
         if ONE_CALL.locked():
@@ -151,11 +183,13 @@ class Session:
         with ONE_CALL:
             self._guard(self._call, message)
         self.running, self.phone = False, None
+        give_back()
         self._guard(self.show_board)
         self.send({"type": "done"})
 
     def _call(self, message: dict) -> None:
-        threading.Thread(target=llm.extract, args=("hello",), daemon=True).start()  # wake the model while it rings
+        if config.BRAIN == "llm":
+            threading.Thread(target=llm.extract, args=("hello",), daemon=True).start()  # wake it while the phone rings
         if message.get("fresh"):
             seed()
         if message.get("language"):
@@ -187,6 +221,8 @@ class Session:
         step = {"type": "step", "node": node}
         if node == "understand" and update.get("extractions"):
             step["json"] = update["extractions"][-1]["json"]
+        elif node in ("calling_agent", "detail_agent") and update.get("transcript"):
+            step["english"] = update["transcript"][-1].get("english", "")  # what the customer said last
         elif node == "answer_question":
             step["answered"] = "open_question" not in update
         elif node == "decision_agent":
@@ -199,23 +235,47 @@ class Session:
 # ---------- Server ----------
 server = FastAPI()
 server.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
-CASES = [{"number": n, "title": title, "visit": visit,
-          "steps": ["Do not answer" if r is None else f"Press {r}" if r.isdigit() else f"Say: {r}" for r in replies]}
-         for n, (title, visit, replies, _) in scenarios.CASES.items()]
+CASES = [{"number": number, "title": title, "visit": visit, "steps": replies, "expected": expected}
+         for number, (title, visit, replies, expected) in scenarios.CASES.items()]
 
 
 @lru_cache
 def warm_up() -> None:
-    """Load the models once, so the first answer is not slow."""
-    llm.extract("hello")
-    rag.retriever()
-    for language in config.VOICES:
-        speech.synthesize(text("wait", language), language)
+    """Load the models once, so the first call is not slow."""
+    hearing.Ear().add(bytes(2048))
+    understanding.understand("hello")
+    rag.find_answer("hello", "")
+    if any("translation" in LANGUAGES[language]["models"] for language in _installed()):
+        translation.load()
+    give_back()
+
+
+def _installed() -> list[str]:
+    return [language for language in LANGUAGES if downloads.installed(language)]
+
+
+def _languages() -> dict:
+    """What the page needs to know about each language."""
+    ready = _installed()
+    return {code: {key: pack[key] for key in ("name", "english", "greeting", "screen", "cases")} | {"installed": code in ready}
+            for code, pack in LANGUAGES.items()}
+
+
+PAGE = config.ROOT / "app" / "page"
+server.mount("/page", StaticFiles(directory=PAGE))
+
+
+@server.middleware("http")
+async def no_old_files(request, call_next):
+    """The browser asks each time if a file has changed, so it never mixes an old page with a new app."""
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 @server.get("/")
 def page() -> FileResponse:
-    return FileResponse(config.ROOT / "app" / "page.html")
+    return FileResponse(PAGE / "index.html")
 
 
 @server.websocket("/ws")
@@ -240,9 +300,13 @@ async def connect(ws: WebSocket) -> None:
     tasks = [asyncio.create_task(deliver()), asyncio.create_task(asyncio.to_thread(_welcome, session))]
     try:
         while True:
-            await asyncio.to_thread(session.handle, await ws.receive_json())
-    except WebSocketDisconnect:
-        pass
+            message = await ws.receive()
+            if message["type"] == "websocket.disconnect":
+                break
+            if message.get("bytes"):
+                session.hear(message["bytes"])
+            else:
+                await asyncio.to_thread(session.handle, json.loads(message["text"]))
     finally:  # always end the call, also when the server is stopping
         session.close()
         for task in tasks:
@@ -254,14 +318,15 @@ def _welcome(session: Session) -> None:
         db.create_tables()
         if not db.board()["visits"]:
             seed()  # first use, or the data is from an earlier day
-        session.send({"type": "hello", "cases": CASES})
+        session.send({"type": "hello", "cases": CASES, "languages": _languages()})
         session.show_board()
         warm_up()
-        session.send({"type": "ready"})
+        internet = "traces go to LangSmith" if tracing_is_enabled() else "no internet"
+        session.send({"type": "ready", "text": f"Runs on this device, {config.THREADS} cores, {internet}"})
     except Exception as error:
         log.exception("Start-up failed")
         session.send({"type": "error", "text": f"Not ready: {type(error).__name__}: {error}. "
-                                               "Check that Docker and Ollama are running, then reload."})
+                                               "Check that Docker is running, then reload."})
 
 
 def serve() -> None:
