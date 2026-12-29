@@ -1,0 +1,96 @@
+  AGENT    : Hello Asha Rao, this is the automated assistant of your repair service. Your washing machine visit is booked for tomorrow, 09-11. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  CUSTOMER : 1
+  AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your washing machine?
+  CUSTOMER : Washing machine is not spinning, near City Mall, 9 to 11 is fine
+  AGENT    : Your visit is confirmed for tomorrow, 09-11. Thank you!
+  AGENT    : नमस्ते Vikram Singh, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। fridge की रिपेयर विज़िट कल 09-11 बजे है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+  CUSTOMER : 3
+  AGENT    : ठीक है, समय बदल देते हैं। इनमें से कौन सा समय ठीक रहेगा: 14-16 या 16-18?
+  CUSTOMER : फ्रिज ठंडा नहीं कर रहा है, शिव मंदिर के पास, दोपहर 2 से 4 बजे
+  AGENT    : हो गया, आपकी विज़िट अब कल 14-16 बजे है। धन्यवाद!
+  AGENT    : Hello Neha Gupta, this is the automated assistant of your repair service. Your microwave visit is booked for tomorrow, 09-11. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  CUSTOMER : 2
+  AGENT    : Your visit is cancelled, free of charge. Thank you.
+  (phone rings, nobody answers)
+  (phone rings, nobody answers)
+  AGENT    : नमस्ते Sunita Devi, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। water purifier की रिपेयर विज़िट कल 11-13 बजे है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+  CUSTOMER : 1
+  AGENT    : धन्यवाद। अगर कोई और समय ठीक लगे, तो बता दीजिए। water purifier में क्या समस्या है?
+  CUSTOMER : पानी का फिल्टर खराब है, सरकारी स्कूल के सामने
+  AGENT    : आपकी विज़िट कल 11-13 बजे पक्की है। धन्यवाद!
+  AGENT    : Hello John Mathew, this is the automated assistant of your repair service. Your fridge visit is booked for tomorrow, 11-13. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  CUSTOMER : 1
+  AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your fridge?
+  CUSTOMER : There is a burning smell from the fridge
+  AGENT    : Please stop using the appliance. If it is safe, switch it off and unplug it. I am alerting a colleague right now.
+  AGENT    : Hello Fatima Khan, this is the automated assistant of your repair service. Your television visit is booked for tomorrow, 14-16. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  CUSTOMER : 1
+  AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your television?
+  CUSTOMER : Actually, I will not be home
+  AGENT    : No problem, no one will come tomorrow. A colleague will call to fix a new date.
+  AGENT    : Hello Deepak Joshi, this is the automated assistant of your repair service. Your air conditioner visit is booked for tomorrow, 14-16. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  CUSTOMER : 1
+  AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your air conditioner?
+  CUSTOMER : How much does an AC gas refill cost?
+  AGENT    : An AC gas refill costs Rs 2500.
+  AGENT    : What is the problem with your air conditioner?
+  CUSTOMER : AC is not cooling, near SBI bank
+  AGENT    : Your visit is confirmed for tomorrow, 14-16. Thank you!
+  AGENT    : नमस्ते Meena Iyer, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। washing machine की रिपेयर विज़िट कल 16-18 बजे है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+  CUSTOMER : 7
+  AGENT    : माफ़ कीजिए, यह विकल्प सही नहीं है। पक्का करने के लिए 1, रद्द करने के लिए 2, समय बदलने के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+  CUSTOMER : 1
+  AGENT    : धन्यवाद। अगर कोई और समय ठीक लगे, तो बता दीजिए। washing machine में क्या समस्या है?
+  CUSTOMER : machine se paani leak ho raha hai, Ram mandir ke paas
+  AGENT    : आपकी विज़िट कल 16-18 बजे पक्की है। धन्यवाद!
+  AGENT    : Hello Karan Mehta, this is the automated assistant of your repair service. Your microwave visit is booked for tomorrow, 16-18. Press 1 to confirm tomorrow's visit, 2 to cancel, 3 to reschedule. Or just say confirm, cancel or change.
+  CUSTOMER : 1
+  AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your microwave?
+  CUSTOMER : Do not call me again
+  AGENT    : Understood, we will not call you again. Goodbye.
+  AGENT    : Hello Pooja Nair, this is the automated assistant of your repair service. A visit for your fridge is now possible tomorrow, 09-11. Press 1 to take it, 2 to decline, 3 for another time. Or just say confirm, cancel or change.
+  CUSTOMER : 1
+  AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your fridge?
+  CUSTOMER : Fridge is making a loud noise, opposite the post office
+  AGENT    : Your visit is confirmed for tomorrow, 09-11. Thank you!
+  AGENT    : नमस्ते Imran Ali, मैं रिपेयर सर्विस की ऑटोमैटिक असिस्टेंट बोल रही हूं। washing machine की रिपेयर के लिए कल 09-11 बजे का समय खाली हुआ है। लेने के लिए 1, मना करने के लिए 2, दूसरे समय के लिए 3 दबाएं। या बस बोलिए: पक्का करो, कैंसिल करो, या समय बदलो।
+  CUSTOMER : 1
+  AGENT    : धन्यवाद। अगर कोई और समय ठीक लगे, तो बता दीजिए। washing machine में क्या समस्या है?
+  CUSTOMER : मशीन चालू नहीं हो रही, बस स्टैंड के पास
+  AGENT    : आपकी विज़िट कल 09-11 बजे पक्की है। धन्यवाद!
+  (phone rings, nobody answers)
+  (phone rings, nobody answers)
+  AGENT    : Hello Arjun Das, this is the automated assistant of your repair service. A visit for your air conditioner is now possible tomorrow, 14-16. Press 1 to take it, 2 to decline, 3 for another time. Or just say confirm, cancel or change.
+  CUSTOMER : 1
+  AGENT    : Thank you. If another time suits you better, just tell me. What is the problem with your air conditioner?
+  CUSTOMER : AC remote is not working, behind Apollo hospital
+  AGENT    : Your visit is confirmed for tomorrow, 14-16. Thank you!
+
+DECISIONS
+  Asha Rao       keep     -      Customer confirmed 9 to 11 am
+  Vikram Singh   keep     -      Customer chose 2 to 4 pm
+  Neha Gupta     release  -      Freed 9 to 11 am: customer chose to cancel
+  Ravi Kumar     hold     HUMAN  Needs a human: no answer after 2 tries; 11 am to 1 pm held, technician not sent
+  Sunita Devi    keep     -      Customer confirmed 11 am to 1 pm
+  John Mathew    hold     HUMAN  Urgent: safety risk reported: "There is a burning smell from the fridge"; 11 am to 1 pm held, technician not sent
+  Fatima Khan    release  HUMAN  Freed 2 to 4 pm, a human must agree a new date: customer said "Actually, I will not be home"
+  Deepak Joshi   keep     -      Customer confirmed 2 to 4 pm
+  Meena Iyer     keep     -      Customer confirmed 4 to 6 pm
+  Karan Mehta    hold     HUMAN  Needs a human: customer opted out: "Do not call me again"; 4 to 6 pm held, technician not sent
+  Pooja Nair     keep     -      Customer confirmed 9 to 11 am
+  Imran Ali      keep     -      Customer confirmed 9 to 11 am
+  Lakshmi Menon  release  HUMAN  Needs a human: no answer after 2 tries; slot offered to the next person
+  Arjun Das      keep     -      Customer confirmed 2 to 4 pm
+
+TOMORROW'S SCHEDULE
+  Amit    09-11  confirmed Asha Rao       Customer confirmed 9 to 11 am
+  Amit    11-13  held      Ravi Kumar     Needs a human: no answer after 2 tries; 11 am to 1 pm held, technician not sent
+  Amit    14-16  confirmed Arjun Das      Customer confirmed 2 to 4 pm
+  Amit    16-18  confirmed Meena Iyer     Customer confirmed 4 to 6 pm
+  Bala    09-11  confirmed Pooja Nair     Customer confirmed 9 to 11 am
+  Bala    11-13  confirmed Sunita Devi    Customer confirmed 11 am to 1 pm
+  Bala    14-16  confirmed Deepak Joshi   Customer confirmed 2 to 4 pm
+  Bala    16-18  held      Karan Mehta    Needs a human: customer opted out: "Do not call me again"; 4 to 6 pm held, technician not sent
+  Chitra  09-11  confirmed Imran Ali      Customer confirmed 9 to 11 am
+  Chitra  11-13  held      John Mathew    Urgent: safety risk reported: "There is a burning smell from the fridge"; 11 am to 1 pm held, technician not sent
+  Chitra  14-16  confirmed Vikram Singh   Customer chose 2 to 4 pm

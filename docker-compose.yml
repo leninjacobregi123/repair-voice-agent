@@ -1,0 +1,23 @@
+# Mock-data databases for local use only: bound to 127.0.0.1.
+name: repair-voice-agent
+services:
+  postgres:
+    image: postgres:16-alpine
+    command: ["postgres", "-c", "timezone=Asia/Kolkata"]   # so "tomorrow" means tomorrow in India
+    environment: {POSTGRES_USER: repair, POSTGRES_PASSWORD: repair, POSTGRES_DB: repair}
+    ports: ["127.0.0.1:5440:5432"]
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repair"]
+      interval: 2s
+      retries: 20
+  mongo:
+    image: mongo:7
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    ports: ["127.0.0.1:27018:27017"]
+    volumes: ["mongo:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1}).ok"]
+      interval: 5s
+      retries: 20
+volumes: {pg: {}, mongo: {}}
