@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from app import downloads, hearing
 from app.languages import LANGUAGES
+from app.voice import downloads, hearing
 
 PIECES = ["▁", "s", "m", "o", "k", "e", "f", "r", "▁s", "▁sm", "ok", "oke", "▁f", "re", "ree", "<blk>"]
 NUMBERS = {piece: number for number, piece in enumerate(PIECES)}
@@ -66,7 +66,7 @@ needs_the_models = pytest.mark.skipif(not downloads.installed("en"), reason="the
 
 def listen_to(reply: str) -> tuple[hearing.Ear, list[str]]:
     """The computer customer speaks, and the ear listens piece by piece."""
-    from app.spoken import recording
+    from app.evaluation.computer_voice import recording
 
     voice, second = recording(reply, "en"), 2 * hearing.RATE
     ear = hearing.Ear()
@@ -85,7 +85,7 @@ def test_a_spoken_reply():
 @pytest.mark.parametrize("menu, replies", [(True, 2), (False, 1)])
 def test_a_pause_to_think_does_not_end_a_free_reply(menu, replies):
     """One second of quiet between "two" and "to four" ends the turn at the menu, but not after an open question."""
-    from app.spoken import recording
+    from app.evaluation.computer_voice import recording
 
     start, end = (np.frombuffer(recording(words, "en"), np.int16) for words in ("Between two,", "and four."))
     sound = np.concatenate([start[:-int(1.7 * hearing.RATE)], end])

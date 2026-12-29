@@ -10,8 +10,9 @@ from langchain_core.documents import Document
 from langchain_core.vectorstores import InMemoryVectorStore
 from langsmith import traceable
 
-from app import config, llm
-from app.embeddings import LocalEmbeddings
+from app import config
+from app.understanding import llm
+from app.understanding.embeddings import LocalEmbeddings
 
 NOT_HERE = "Not in this FAQ"  # the section with typical questions that must go to a human
 CLOSE_ENOUGH = 0.7            # how close a question must be to one in the FAQ

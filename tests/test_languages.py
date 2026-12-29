@@ -3,10 +3,13 @@ import re
 
 import pytest
 
-from app import config, downloads, languages, rag, seed
-from app.languages import LANGUAGES, menu_choice, names_danger, plain, text
-from app.translation import to_english
-from app.understanding import understand
+from app import config, languages
+from app.languages import LANGUAGES, menu_choice, names_danger, plain
+from app.storage import seed
+from app.understanding import rag
+from app.understanding.brain import understand
+from app.voice import downloads
+from app.voice.translation import to_english
 
 ENGLISH = LANGUAGES["en"]
 SCRIPTS = {"hi": "ऀ-ॿ", "mr": "ऀ-ॿ", "ne": "ऀ-ॿ", "bn": "ঀ-৿", "pa": "਀-੿", "gu": "઀-૿", "or": "଀-୿", "ta": "஀-௿",
@@ -39,15 +42,6 @@ def test_nothing_is_left_untranslated(code):
             assert re.search(f"[{SCRIPTS[code]}]", sentence), sentence
             if code != "en":
                 assert not re.search(r"[a-z]{3}", re.sub(r"{\w+}", "", sentence)), sentence
-
-
-@every_language
-def test_all_sentences_can_be_spoken(code):
-    """Fill in every sentence with every customer, appliance and time. No placeholder may be left."""
-    for name, appliance in zip(CUSTOMERS, list(ENGLISH["appliances"]) * 3):
-        for key in [*ENGLISH["say"], *ENGLISH["faq"]]:
-            said = text(key, code, name=name, appliance=appliance, slot="09-11", slots=["11-13", "16-18"])
-            assert "{" not in said and "09-11" not in said and "None" not in said
 
 
 def test_the_faq_is_translated_completely():

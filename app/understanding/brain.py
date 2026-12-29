@@ -14,9 +14,10 @@ from langchain_core.documents import Document
 from langchain_core.vectorstores import InMemoryVectorStore
 from langsmith import traceable
 
-from app import config, llm, rules
-from app.embeddings import LocalEmbeddings
-from app.models import CustomerReply
+from app import config
+from app.schemas import CustomerReply
+from app.understanding import llm, rules
+from app.understanding.embeddings import LocalEmbeddings
 
 PLACE = r"near|opposite|behind|beside|next to|close to|in front of|across from|adjacent to|(?:in|from) the vicinity of"
 PLACES = (r"bank|temple|church|mosque|station|stop|stand|school|college|hospital|clinic|mall|market|park|hotel|cinema"

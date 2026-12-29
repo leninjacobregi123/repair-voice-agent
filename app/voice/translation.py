@@ -9,8 +9,8 @@ import numpy as np
 from langsmith import traceable
 from tokenizers import Tokenizer
 
-from app.downloads import TRANSLATOR, TRANSLATOR_FILES, model_file, session
 from app.languages import LANGUAGES, devanagari, plain
+from app.voice.downloads import TRANSLATOR, TRANSLATOR_FILES, model_file, session
 
 START = STOP = 2  # the number of the word piece that starts and ends a translation
 LONGEST = 80      # word pieces in one translation

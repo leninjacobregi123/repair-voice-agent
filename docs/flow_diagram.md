@@ -1,25 +1,27 @@
 # Flow diagram
 
-## The live call (`app/page`, `app/web.py`)
+The complete system with its containers and databases is in [architecture.png](architecture.png).
 
-Everything inside the box runs on one small device, without internet.
+## The live call (`app/web`)
+
+Everything inside the box runs in the app container, without internet.
 
 ```mermaid
 flowchart LR
     Y([Customer]) <-->|voice and keys| P["Page in Chrome"]
     subgraph D["The device"]
         W["WebPhone<br/>dial, say, listen, hang_up"]
-        W -->|"sound"| H["Ear: has the customer finished?<br/>Speech recognition (hearing.py)"]
-        H -->|"words"| T["Translation into English<br/>(translation.py)"]
+        W -->|"sound"| H["Ear: has the customer finished?<br/>Speech recognition (voice/hearing.py)"]
+        H -->|"words"| T["Translation into English<br/>(voice/translation.py)"]
         T --> G["Agents<br/>LangGraph"]
         G -->|"key of a fixed sentence"| L["Language file<br/>(data/languages)"]
-        L -->|"sentence in the customer's language"| V["Voice (speech.py)"]
+        L -->|"sentence in the customer's language"| V["Voice (voice/speech.py)"]
         V -->|"sound"| W
     end
     P <-->|"sound and messages<br/>over a WebSocket"| W
 ```
 
-## The day (main graph, `app/main_graph.py`)
+## The day (main graph, `app/agents/day_graph.py`)
 
 ```mermaid
 flowchart TD
@@ -33,7 +35,7 @@ flowchart TD
     P --> E([End])
 ```
 
-## One phone call (subgraph, `app/call_graph.py`)
+## One phone call (subgraph, `app/agents/call_graph.py`)
 
 ```mermaid
 flowchart TD

@@ -1,6 +1,6 @@
 """Unit tests use their own databases and fake AI models, so they are fast and always give the same result.
 
-test_understanding.py uses the real small model. The files live_*.py need more models and are started by hand.
+test_understanding.py uses the real small model. live_llm.py needs a language model and is started by hand.
 """
 import os
 
@@ -11,9 +11,11 @@ os.environ["LANGSMITH_TRACING"] = "false"
 import psycopg
 import pytest
 
-from app import call_graph, config, rag
-from app.models import CustomerReply
-from app.seed import seed
+from app import config
+from app.agents import call_graph
+from app.schemas import CustomerReply
+from app.storage.seed import seed
+from app.understanding import rag
 
 
 @pytest.fixture(scope="session", autouse=True)

@@ -10,8 +10,8 @@ from functools import lru_cache
 from piper_tts import PiperVoice
 from piper_tts.config import PiperConfig, SynthesisConfig
 
-from app.downloads import VOICES, model_file, session, voice_file
 from app.languages import LANGUAGES, devanagari
+from app.voice.downloads import VOICES, model_file, session, voice_file
 
 SPEAKING = threading.Lock()
 LOADED = {}  # file: voice. Only one at a time, because a small device has no room for more

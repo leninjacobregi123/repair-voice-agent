@@ -12,47 +12,67 @@ after the set-up, no internet. All customer data is made up.
 **Languages:** Assamese, Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Nepali, Odia, Punjabi, Tamil, Telugu,
 Urdu and English.
 
-| Agent | Job | Code |
-|---|---|---|
-| 1. Calling | "Press 1 to confirm, 2 to cancel, 3 to reschedule", saves every response | `app/call_graph.py` |
-| 2. Detail | Gets problem, landmark and time slot, turns free speech into JSON | `app/call_graph.py`, `app/understanding.py` |
-| 3. Decision | Keeps, holds or frees each slot with a one-line reason, fills freed slots | `app/decision.py`, `app/main_graph.py` |
+## Start it
 
-| Other parts | Job | Code |
-|---|---|---|
-| FAQ answers (RAG) | Finds the section of the FAQ that answers the question. If none does, a human does | `app/rag.py`, `data/faq.md` |
-| Speech recognition | Notices when you have finished, then writes down what you said | `app/hearing.py` |
-| Translation | Into English, so that the agents only have to understand one language | `app/translation.py` |
-| Voice | Text to speech | `app/speech.py` |
-| Languages | One file per language: what the agent says, menu words, danger words | `data/languages`, `app/languages.py` |
-| Page | Rings, plays the agent, sends your voice, shows what each agent did | `app/page`, `app/web.py` |
+You need [Docker](https://docs.docker.com/get-docker/) and Google Chrome. Nothing else: the AI models are inside the image.
 
-The agents are two LangGraph graphs: one for a single call (`app/call_graph.py`) and one for the whole day
-(`app/main_graph.py`), which uses the first one for every customer.
+```bash
+docker compose up -d
+```
+
+Open http://localhost:8000. In a folder with only `compose.yaml` this downloads the finished image. In this repository it
+builds the image if it is not there yet, which downloads 3 GB of AI models once. After that no internet is needed.
+
+- Works on 64 bit Linux, Windows and macOS, on Intel, AMD and ARM processors. MongoDB needs AVX on Intel and AMD, and ARMv8.2 on ARM.
+  Tested on Linux with an AMD processor. The ARM version was only tried on imitated processors (QEMU): speech recognition, translation
+  and understanding work there like on a Raspberry Pi 5, but not on an imitated processor with SVE, a feature of some ARM servers.
+- Open the page on the same computer: browsers allow the microphone only on `localhost` or over HTTPS.
+- Port 8000 is taken? `APP_PORT=8080 docker compose up -d`, then open http://localhost:8080.
+- Stop: `docker compose down`. Test cases in the container: `docker compose run --rm app cases`.
+- A smaller image with only some languages: `docker compose build --build-arg LANGUAGES="en hi" app`.
+
+## Architecture
+
+![System architecture](docs/architecture.png)
+
+| Folder | Job |
+|---|---|
+| `app/agents` | The three agents as two LangGraph graphs: `call_graph.py` is one call (agents 1 and 2), `day_graph.py` is the whole day (agent 3, handoff, waiting list). `decision.py` holds the rules of agent 3 |
+| `app/understanding` | From words to data: `rules.py` (danger words, exact times), `brain.py` (reply to JSON), `rag.py` (FAQ search), `llm.py` and `prompts.py` (the optional language model) |
+| `app/voice` | `hearing.py` (speech recognition), `translation.py` (into English), `speech.py` (the agent's voice), `downloads.py` (the model files) |
+| `app/storage` | `db.py` (all PostgreSQL and MongoDB access), `seed.py` (mock data) |
+| `app/web` | `server.py`, `session.py` (one open page), `phone.py` (the call in the browser) and the page itself |
+| `app/evaluation` | The 8 test cases, a customer with a computer voice, and the reports |
+| `app/*.py` | Shared: settings, languages, data shapes, and `phone.py`, the interface between the agents and any kind of phone |
+| `data`, `db` | 14 language files, FAQ, examples, training samples, and the SQL and MongoDB queries |
+| `docs`, `results`, `tests` | Diagrams and design, generated results, unit tests |
 
 **Main idea:** AI models only turn speech into data. Plain Python makes every decision, so the same facts always give
 the same result and each rule can be tested.
 
-## Setup
+| Agent | Job |
+|---|---|
+| 1. Calling | "Press 1 to confirm, 2 to cancel, 3 to reschedule", saves every response |
+| 2. Detail | Gets problem, landmark and time slot, turns free speech into JSON |
+| 3. Decision | Keeps, holds or frees each slot with a one-line reason, fills freed slots |
 
-You need Python 3.12+, [uv](https://docs.astral.sh/uv/), Docker and Google Chrome. No paid API key is needed.
+## Work on the code
+
+You need Python 3.12+ and [uv](https://docs.astral.sh/uv/). Only the databases run in Docker then:
 
 ```bash
 uv sync
 cp .env.example .env
-docker compose up -d --wait            # PostgreSQL on port 5440, MongoDB on port 27018
-uv run python -m app download en hi    # the AI models for English and Hindi. Without names: all 14 languages, 3 GB
+docker compose up -d --wait postgres mongo   # ports 5440 and 27018
+uv run python -m app download en hi          # the AI models for English and Hindi. Without names: all 14 languages, 3 GB
+uv run python -m app live                    # stop the app container first: docker compose stop app
 ```
 
 One Indian language needs about 550 MB. Each further one adds about 210 MB.
 
 ## Talk to the agent
 
-```bash
-uv run python -m app live
-```
-
-Open http://127.0.0.1:8000 and click **Ring my phone**. Chrome asks for the microphone the first time.
+Open the page and click **Ring my phone**. Chrome asks for the microphone the first time.
 
 - **One call:** pick a customer in the schedule and a language. **Test cases:** the 8 cases, with what to say in each
   language, and whether the case passed. **Whole day:** all 10 customers, then the waiting list.
@@ -83,10 +103,10 @@ uv run pytest tests/live_llm.py   # the language model, only for BRAIN=llm
 
 | Asked for | Where |
 |---|---|
-| Flow diagram | [docs/flow_diagram.md](docs/flow_diagram.md) |
+| Architecture diagram | [docs/architecture.png](docs/architecture.png), made in Lucidchart |
+| Flow diagram of the agents | [docs/flow_diagram.md](docs/flow_diagram.md) |
 | Integration design | [docs/integration_design.pdf](docs/integration_design.pdf) ([source](docs/integration_design.md)) |
 | Results for the 8 cases | [results/test_cases.md](results/test_cases.md) |
-| The 8 cases as live voice calls | [results/voice_cases.md](results/voice_cases.md) |
 | The 8 cases, spoken in every language | [results/languages.md](results/languages.md) |
 | Full-day run | [results/full_day.txt](results/full_day.txt) |
 | Database demo (schema, queries, document) | [results/database_demo.md](results/database_demo.md) |
@@ -97,11 +117,11 @@ uv run pytest tests/live_llm.py   # the language model, only for BRAIN=llm
 
 ## Two brains
 
-Both turn a reply into the same JSON (`CustomerReply` in `app/models.py`). Everything after that is identical.
+Both turn a reply into the same JSON (`CustomerReply` in `app/schemas.py`). Everything after that is identical.
 
 | | `BRAIN=small` (default) | `BRAIN=llm` |
 |---|---|---|
-| How | Cuts the reply into parts and compares each part with example sentences (`data/examples.json`) | Asks a language model with a prompt and structured output (LangChain, `app/llm.py`) |
+| How | Cuts the reply into parts and compares each part with example sentences (`data/examples.json`) | Asks a language model with a prompt and structured output (LangChain, `app/understanding/llm.py`) |
 | Model | 67 MB, on the processor | `qwen3:4b` in [Ollama](https://ollama.com), 2.5 GB, better with a graphics card |
 | Time for one reply | about 0.01 s | about 1.7 s with a GTX 1650 |
 | Typed Hindi in Latin letters ("AC thanda nahi kar raha") | Only times and danger words | Yes |
@@ -119,7 +139,7 @@ different number of turns and the JSON will change as the agent improves. Each c
 back as one document, so no joins are needed.
 
 **No double booking:** `UNIQUE (technician_id, visit_date, slot)` in `db/schema.sql`. If two callers want
-the same place, PostgreSQL accepts one and the other is offered different times. `tests/test_data.py` proves
+the same place, PostgreSQL accepts one and the other is offered different times. `tests/test_storage.py` proves
 it with 8 simultaneous requests for one place.
 
 ## Rules we chose
@@ -162,7 +182,8 @@ QEMU): all 8 spoken cases passed in Hindi. This shows that the voices, the AI mo
 The page and the databases were not part of that test, and the app was **not tested on a real board yet**. Keep `mongo:7` there:
 newer 8.x versions are reported to crash on it. Older boards such as the Pi 4 cannot run MongoDB 5 or newer. Chromium works like Chrome.
 
-- **Offline:** after `download`, no part of the app needs the internet. LangSmith tracing does, so keep it switched off.
+- **Offline:** the Docker image needs no internet: all cases passed in Tamil and English with the internet blocked. From the source
+  code the same is true after `download`. LangSmith tracing does, so keep it switched off.
 - **Microphone:** browsers allow it only on the device itself (`127.0.0.1`) or over HTTPS. So open the page on the device,
   for example on its touch screen. The page fits 800×480 pixels.
 - **Fixed versions:** `data/model_versions.json` holds the exact version of every model.
@@ -184,7 +205,7 @@ newer 8.x versions are reported to crash on it. Older boards such as the Pi 4 ca
   translation. So one mistake of a model cannot hide them.
 - **Unclear is not guessed.** If "confirm" and "change" fit the sound almost equally well, or "yes" and "what?", the agent asks again.
 - **Costly decisions need their own words.** "I am at home" can never end the visit, because the reply must contain a word such
-  as "not" or "away" (`MUST_SAY` in `app/understanding.py`).
+  as "not" or "away" (`MUST_SAY` in `app/understanding/brain.py`).
 - **Exact times** such as "2 to 4" are read by code. If a language model names a time the customer did not say, it is
   treated as vague.
 - **FAQ answers are read word for word.** The search only picks the section, and a price is only read out if it fits the

@@ -9,8 +9,9 @@ import wave
 
 import numpy as np
 
-from app import hearing, scenarios, speech
+from app.evaluation import scenarios
 from app.phone import ScriptedPhone
+from app.voice import hearing, speech
 
 
 def recording(text: str, language: str) -> bytes:

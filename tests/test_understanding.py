@@ -3,8 +3,9 @@ import json
 
 import pytest
 
-from app import config, rag
-from app.understanding import split, understand
+from app import config
+from app.understanding import rag
+from app.understanding.brain import split, understand
 
 EXAMPLES = json.loads((config.ROOT / "data" / "examples.json").read_text())
 

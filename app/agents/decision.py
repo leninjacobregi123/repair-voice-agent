@@ -1,6 +1,6 @@
 """Agent 3's rules: call outcome in, decision with a one-line reason out. No LLM and no database."""
 from app.config import SLOT_NAMES
-from app.models import Decision
+from app.schemas import Decision
 
 
 def decide(outcome: str, note: str, slot: str, open_question: str | None, from_waiting_list: bool) -> Decision:

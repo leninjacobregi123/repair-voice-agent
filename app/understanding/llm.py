@@ -5,8 +5,8 @@ from langchain_core.documents import Document
 from langchain_ollama import ChatOllama
 
 from app import config
-from app.models import CustomerReply, FaqChoice
-from app.prompts import PROMPT, question_task, reply_task
+from app.schemas import CustomerReply, FaqChoice
+from app.understanding.prompts import PROMPT, question_task, reply_task
 
 
 @lru_cache

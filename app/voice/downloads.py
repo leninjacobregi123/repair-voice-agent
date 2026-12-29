@@ -67,7 +67,7 @@ def session(path: Path, from_disk: bool = False) -> onnxruntime.InferenceSession
 
 def download(languages: list[str]) -> None:
     """Get everything for these languages, so that the device can work without internet."""
-    from app.embeddings import LocalEmbeddings  # downloads its own small model
+    from app.understanding.embeddings import LocalEmbeddings  # downloads its own small model
 
     LocalEmbeddings().embed_query("hello")
     for language in languages:

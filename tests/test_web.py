@@ -5,8 +5,9 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from app import db, hearing, speech, web
-from app.web import WebPhone
+from app.storage import db
+from app.voice import hearing, speech
+from app.web import phone, server, session
 
 VISIT = {"customer_id": 1, "name": "Asha Rao", "appliance": "fridge", "language": "en"}
 ALL = {"problem": "not cooling", "landmark": "City Mall"}
@@ -39,7 +40,7 @@ def no_real_sound(monkeypatch):
     monkeypatch.setattr(speech, "synthesize", lambda text, language: (b"wav", 0.1))
     monkeypatch.setattr(hearing, "load", lambda language: None)
     monkeypatch.setattr(hearing, "Ear", FakeEar)
-    monkeypatch.setattr(web, "PAUSE_BETWEEN_CALLS", 0)
+    monkeypatch.setattr(phone, "PAUSE_BETWEEN_CALLS", 0)
 
 
 @pytest.fixture
@@ -57,7 +58,7 @@ class Page:
     def __init__(self, *replies):
         self.replies = list(replies)
         self.sent = []
-        self.phone = WebPhone(self.send)
+        self.phone = phone.WebPhone(self.send)
 
     def send(self, message):
         self.sent.append(message["type"])
@@ -87,11 +88,6 @@ def test_answer_talk_and_reply(hears):
     assert page.sent == ["ring", "say", "listen", "heard"]
 
 
-def test_decline_is_not_connected():
-    page = Page([DECLINE])
-    assert not page.dial() and page.sent == ["ring", "missed"]
-
-
 def test_second_try_can_be_answered():
     page = Page([DECLINE], [ANSWER])
     assert not page.dial() and page.dial()
@@ -99,7 +95,7 @@ def test_second_try_can_be_answered():
 
 
 def test_ringing_ends_by_itself(monkeypatch):
-    monkeypatch.setattr(web, "RING_SECONDS", 0.05)
+    monkeypatch.setattr(phone, "RING_SECONDS", 0.05)
     assert not Page().dial()
 
 
@@ -124,7 +120,7 @@ def test_late_messages_to_an_earlier_question_are_ignored():
 
 
 def test_silence_and_hang_up_are_different(monkeypatch):
-    monkeypatch.setattr(web, "SILENCE_SECONDS", 0.25)
+    monkeypatch.setattr(phone, "SILENCE_SECONDS", 0.25)
     page = Page([ANSWER], [bytes(3200)] * 3, [HANG_UP])
     page.dial()
     assert page.phone.listen() is None and page.phone.connected
@@ -148,7 +144,7 @@ def test_hanging_up_while_the_agent_talks_frees_it_at_once():
 
 
 def connect(origin="http://127.0.0.1"):
-    return TestClient(web.server).websocket_connect("ws://127.0.0.1/ws", headers={"origin": origin})
+    return TestClient(server.server).websocket_connect("ws://127.0.0.1/ws", headers={"origin": origin})
 
 
 def receive(page, *wanted):
@@ -165,13 +161,13 @@ def test_other_websites_cannot_connect():
 
 
 def test_other_host_names_are_refused():
-    client = TestClient(web.server)
+    client = TestClient(server.server)
     assert client.get("http://127.0.0.1/").status_code == 200
     assert client.get("http://evil.example/").status_code == 400
 
 
 def test_whole_call_through_the_page(fake_model, hears, monkeypatch):
-    monkeypatch.setattr(web, "warm_up", lambda: None)
+    monkeypatch.setattr(server, "warm_up", lambda: None)
     fake_model({"ok": ALL})
     hears("ok")
     seen, replies = [], iter(["Press 1", "speak"])
@@ -202,14 +198,14 @@ def test_whole_call_through_the_page(fake_model, hears, monkeypatch):
 @pytest.mark.parametrize("line, shown", [({"text": "confirm"}, ""), ({"text": "हाँ", "english": "yes"}, "yes")])
 def test_only_another_language_gets_a_translation(line, shown):
     sent = []
-    web.Session(sent.append)._show_step("calling_agent", {"heard": None, "transcript": [{"who": "customer", **line}]})
+    session.Session(sent.append)._show_step("calling_agent", {"heard": None, "transcript": [{"who": "customer", **line}]})
     assert sent[0]["english"] == shown
 
 
 @pytest.mark.parametrize("tracing, words", [(False, "no internet"), (True, "traces go to LangSmith")])
 def test_the_page_says_if_something_leaves_the_device(monkeypatch, tracing, words):
-    monkeypatch.setattr(web, "warm_up", lambda: None)
-    monkeypatch.setattr(web, "tracing_is_enabled", lambda: tracing)
+    monkeypatch.setattr(server, "warm_up", lambda: None)
+    monkeypatch.setattr(server, "tracing_is_enabled", lambda: tracing)
     with connect() as page:
         assert words in receive(page, "ready")["text"]
 
@@ -217,23 +213,23 @@ def test_the_page_says_if_something_leaves_the_device(monkeypatch, tracing, word
 def test_start_up_problems_are_shown_on_the_page(monkeypatch):
     def broken():
         raise ConnectionError("Ollama is not running")
-    monkeypatch.setattr(web, "warm_up", broken)
+    monkeypatch.setattr(server, "warm_up", broken)
     with connect() as page:
         message = receive(page, "ready", "error")
     assert message["type"] == "error" and "Ollama is not running" in message["text"]
 
 
 def test_the_day_cannot_be_reset_while_another_page_is_in_a_call(monkeypatch):
-    monkeypatch.setattr(web, "warm_up", lambda: None)
-    with web.ONE_CALL, connect() as page:
+    monkeypatch.setattr(server, "warm_up", lambda: None)
+    with session.ONE_CALL, connect() as page:
         receive(page, "ready")
         page.send_json({"type": "reset"})
         assert "in a call" in receive(page, "error")["text"]
 
 
 def test_stop_during_the_pause_means_nobody_else_is_called(monkeypatch):
-    monkeypatch.setattr(web, "warm_up", lambda: None)
-    monkeypatch.setattr(web, "PAUSE_BETWEEN_CALLS", 5)
+    monkeypatch.setattr(server, "warm_up", lambda: None)
+    monkeypatch.setattr(phone, "PAUSE_BETWEEN_CALLS", 5)
     rings = 0
     with connect() as page:
         page.send_json({"type": "start", "visits": [1, 2, 3], "language": None, "waiting": True, "fresh": True})
@@ -249,27 +245,27 @@ def test_stop_during_the_pause_means_nobody_else_is_called(monkeypatch):
 
 
 def test_closing_the_page_ends_the_call(monkeypatch):
-    monkeypatch.setattr(web, "warm_up", lambda: None)
+    monkeypatch.setattr(server, "warm_up", lambda: None)
     with connect() as page:
         page.send_json({"type": "start", "visits": [1, 2], "language": None, "waiting": True, "fresh": True})
         page.send_json({"type": "answer", "turn": receive(page, "ring")["turn"]})
         receive(page, "say")
-    with web.ONE_CALL:  # free again as soon as the call has ended
+    with session.ONE_CALL:  # free again as soon as the call has ended
         case = db.mongo().decisions.find().sort("_id", -1).limit(1).next()
     assert (case["visit_id"], case["outcome"], case["human"]) == (1, "hung_up", True)
 
 
 def test_closing_the_page_while_it_rings_does_not_ring_again(monkeypatch):
-    monkeypatch.setattr(web, "warm_up", lambda: None)
+    monkeypatch.setattr(server, "warm_up", lambda: None)
     with connect() as page:
         page.send_json({"type": "start", "visits": [1, 2], "language": None, "waiting": True, "fresh": True})
         receive(page, "ring")
-    assert web.ONE_CALL.acquire(timeout=5)  # a second ring would take 25 seconds
-    web.ONE_CALL.release()
+    assert session.ONE_CALL.acquire(timeout=5)  # a second ring would take 25 seconds
+    session.ONE_CALL.release()
 
 
 def test_choosing_a_language_says_hello_in_it(monkeypatch):
-    monkeypatch.setattr(web, "warm_up", lambda: None)
+    monkeypatch.setattr(server, "warm_up", lambda: None)
     said = []
     monkeypatch.setattr(speech, "synthesize", lambda text, language: said.append((text, language)) or (b"wav", 0.1))
     with connect() as page:

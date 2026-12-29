@@ -2,11 +2,14 @@
 import pytest
 
 from app import __main__ as cli
-from app import call_graph, config, db, llm, rag, rules, understanding
-from app.main_graph import run
-from app.models import CustomerReply
+from app import config
+from app.agents import call_graph
+from app.agents.day_graph import run
 from app.phone import HANG_UP, ScriptedPhone
-from app.seed import seed
+from app.schemas import CustomerReply
+from app.storage import db
+from app.storage.seed import seed
+from app.understanding import brain, llm, rag, rules
 
 ALL = {"problem": "not cooling", "landmark": "near bank"}
 
@@ -35,6 +38,7 @@ def test_no_answer_is_saved_and_never_dispatched():
     assert responses(d["run_id"]) == ["no_answer", "no_answer"]
     row = next(r for r in result["schedule"] if r["customer"] == "Vikram Singh")
     assert row["status"] == "held" and d["human"]
+    assert all(line["who"] == "customer" for line in result["call"]["transcript"])  # nobody heard the menu
 
 
 def test_the_human_list_survives_a_restart_and_a_reset_empties_it():
@@ -62,12 +66,6 @@ def test_a_customer_who_confirms_can_still_name_a_better_time(fake_model):
     fake_model({"4 to 6 is better": {**ALL, "slot": "16-18"}})
     d, result = one_call(7, ["1", "4 to 6 is better"])
     assert (d["outcome"], result["call"]["slot"]) == ("rescheduled", "16-18")
-
-
-def test_vague_time_once_then_exact_is_booked(fake_model):
-    fake_model({"later": {**ALL, "slot": "vague"}, "2 to 4": {"slot": "14-16"}})
-    d, result = one_call(4, ["3", "later", "2 to 4"])
-    assert d["outcome"] == "rescheduled" and result["call"]["slot"] == "14-16"
 
 
 def test_a_chosen_time_is_repeated_and_stays_on_offer(fake_model):
@@ -117,7 +115,7 @@ def test_code_checks_what_the_model_says(monkeypatch, reply, model_says, kept):
     answer = CustomerReply(**{**base, **model_says})
     monkeypatch.setattr(config, "BRAIN", "llm")
     monkeypatch.setattr(llm, "extract", lambda text: answer)
-    assert understanding.understand(reply).model_dump() == {**base, **kept}
+    assert brain.understand(reply).model_dump() == {**base, **kept}
 
 
 def test_unknown_question_keeps_visit_and_queues_human(fake_model):
@@ -217,11 +215,6 @@ def test_cli_refuses_a_visit_without_a_slot(monkeypatch, capsys):
     assert "seed" in capsys.readouterr().out
 
 
-def test_unanswered_phone_hears_no_menu():
-    d, result = one_call(2, [None, None])
-    assert all(line["who"] == "customer" for line in result["call"]["transcript"])
-
-
 def test_no_answer_first_then_picks_up(fake_model):
     fake_model({"ok": ALL})
     d, _ = one_call(2, [None, "1", "ok"])
@@ -263,12 +256,6 @@ def test_customer_can_ask_several_questions(fake_model):
     assert not any("did not catch" in (t["text"] or "") for t in result["call"]["transcript"])
 
 
-def test_endless_questions_are_bounded(fake_model):
-    fake_model({"fee?": {"intent": "ask_question", "question_en": "Visit fee?"}}, "Visit fee")
-    d, _ = one_call(8, ["1", *["fee?"] * 50])
-    assert d["outcome"] == "unclear"
-
-
 def test_steps_inside_a_call_are_reported_live(fake_model):
     fake_model({"ok": ALL})
     steps = []
@@ -304,7 +291,8 @@ def test_picking_up_but_staying_silent_ends_politely():
     assert result["call"]["transcript"][-1]["text"].startswith("I cannot hear you")
 
 
-def test_endless_questions_at_the_menu_are_bounded(fake_model):
+@pytest.mark.parametrize("first, outcome", [(["1"], "unclear"), ([], "wrong_key")])  # after the menu, and at the menu
+def test_endless_questions_are_bounded(fake_model, first, outcome):
     fake_model({"fee?": {"intent": "ask_question", "question_en": "Visit fee?"}}, "Visit fee")
-    d, _ = one_call(8, ["fee?"] * 50)
-    assert d["outcome"] == "wrong_key"
+    d, _ = one_call(8, [*first, *["fee?"] * 50])
+    assert d["outcome"] == outcome

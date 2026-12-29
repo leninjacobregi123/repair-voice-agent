@@ -16,6 +16,7 @@ THREADS = int(os.getenv("THREADS", min(4, os.cpu_count() or 1)))  # processor co
 BRAIN = os.getenv("BRAIN", "small")
 LLM_MODEL = os.getenv("LLM_MODEL", "qwen3:4b")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-small-en-v1.5")
+HOST = os.getenv("HOST", "127.0.0.1")  # only this device. In a container 0.0.0.0, and Docker limits who can connect
 PORT = int(os.getenv("PORT", "8000"))
 
 SLOTS = ["09-11", "11-13", "14-16", "16-18"]

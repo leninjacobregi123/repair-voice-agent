@@ -3,8 +3,9 @@ import json
 
 import pytest
 
-from app import config, rag
-from app.understanding import understand
+from app import config
+from app.understanding import rag
+from app.understanding.brain import understand
 
 SAMPLES = [json.loads(line)["messages"]
            for line in (config.ROOT / "data" / "finetune_samples.jsonl").read_text().splitlines()]

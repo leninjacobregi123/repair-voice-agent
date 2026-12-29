@@ -8,10 +8,10 @@ from collections.abc import Callable
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
-from app import db
-from app.call_graph import run_call
-from app.decision import decide
+from app.agents.call_graph import run_call
+from app.agents.decision import decide
 from app.phone import Phone
+from app.storage import db
 
 
 @dataclass

@@ -1,5 +1,5 @@
 """The phone line. The agents only use these methods, so any kind of call can be plugged in:
-scripted replies (tests), typing (console), a live voice call (web.py) or, later, a real phone number."""
+scripted replies (tests), typing (console), a live voice call (web/phone.py) or, later, a real phone number."""
 
 HANG_UP = "<hangs up>"  # a scripted reply that ends the call
 

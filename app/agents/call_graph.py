@@ -14,11 +14,13 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
-from app import config, db, rag, rules
+from app import config
 from app.languages import LANGUAGES, menu_choice, menu_words, text
 from app.phone import Phone
-from app.translation import to_english
-from app.understanding import understand as read_reply
+from app.storage import db
+from app.understanding import rag, rules
+from app.understanding.brain import understand as read_reply
+from app.voice.translation import to_english
 
 log = logging.getLogger(__name__)
 KEYS = {"1": "confirm", "2": "cancel", "3": "reschedule"}

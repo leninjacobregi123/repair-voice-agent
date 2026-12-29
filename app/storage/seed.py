@@ -1,5 +1,5 @@
 """Mock data: 3 technicians, 10 booked visits, 4 waiting customers. Phone numbers are fake."""
-from app import db
+from app.storage import db
 
 TECHNICIANS = [(1, "Amit"), (2, "Bala"), (3, "Chitra")]
 

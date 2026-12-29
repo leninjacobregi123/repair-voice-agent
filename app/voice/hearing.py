@@ -7,8 +7,8 @@ from functools import lru_cache
 
 import numpy as np
 
-from app.downloads import DETECTOR, model_file, session
 from app.languages import LANGUAGES
+from app.voice.downloads import DETECTOR, model_file, session
 
 LOADING = threading.Lock()
 LOADED = {}                  # language: model. Only one at a time, because a small device has no room for more

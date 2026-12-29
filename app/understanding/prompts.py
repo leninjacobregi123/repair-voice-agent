@@ -5,7 +5,7 @@ again at every switch, which added 3 to 5 seconds of silence to a live call. Wit
 """
 from langchain_core.prompts import ChatPromptTemplate
 
-from app.models import CustomerReply, FaqChoice
+from app.schemas import CustomerReply, FaqChoice
 
 SYSTEM = """You work for a home appliance repair service. Every message is one of two tasks.
 

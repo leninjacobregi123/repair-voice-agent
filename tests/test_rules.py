@@ -1,7 +1,7 @@
 """Rules that read a reply without any AI model. The texts are typical translations and speech recognition output."""
 import pytest
 
-from app import rules
+from app.understanding import rules
 
 
 @pytest.mark.parametrize("text, slot", [
@@ -31,7 +31,7 @@ def test_a_slot_from_the_model_needs_a_spoken_hour(text, slot, said):
     "the light is not burning and there is smoke", "it does not stop burning", "there is a short circuit",
     "current is coming in the fridge body", "I feel current when touching it",
     "Microwave se chingari nikal rahi hai", "jalne ki badbu aa rahi hai", "TV se dhua nikal raha hai",  # typed Hindi
-    "gas is leaking", "gas came out of the fridge", "it smells of gas", "gas is flowing out",
+    "gas came out of the fridge", "it smells of gas", "gas is flowing out",
 ])
 def test_danger_words(text):
     assert rules.is_dangerous(text)

@@ -5,9 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 import psycopg
 import pytest
 
-from app import config, db
-from app.models import CustomerReply
-from app.seed import seed
+from app import config
+from app.schemas import CustomerReply
+from app.storage import db
+from app.storage.seed import seed
 
 
 def test_database_rejects_double_booking():
