@@ -20,8 +20,9 @@ You need [Docker](https://docs.docker.com/get-docker/) and Google Chrome. Nothin
 docker compose up -d
 ```
 
-Open http://localhost:8000. In a folder with only `compose.yaml` this downloads the finished image. In this repository it
-builds the image if it is not there yet, which downloads 3 GB of AI models once. After that no internet is needed.
+Open http://localhost:8000. In this repository the first start builds the image, which downloads 3 GB of AI models once. After
+that no internet is needed. If the finished image is published for you, `compose.yaml` alone is enough: sign in with
+`docker login ghcr.io`, then the same command downloads the image.
 
 - Works on 64 bit Linux, Windows and macOS, on Intel, AMD and ARM processors. MongoDB needs AVX on Intel and AMD, and ARMv8.2 on ARM.
   Tested on Linux with an AMD processor. The ARM version was only tried on imitated processors (QEMU): speech recognition, translation
@@ -112,7 +113,7 @@ uv run pytest tests/live_llm.py   # the language model, only for BRAIN=llm
 | Database demo (schema, queries, document) | [results/database_demo.md](results/database_demo.md) |
 | 10 fine-tuning samples | [data/finetune_samples.jsonl](data/finetune_samples.jsonl) |
 | FAQ and price list | [data/faq.md](data/faq.md) |
-| LangSmith traces | Successful: _add link_. Failed: _add link_ |
+| LangSmith traces | [Successful run](https://smith.langchain.com/public/ef14aa68-9e4b-4842-b111-5848e310aff6/r), [failed run](https://smith.langchain.com/public/81d32491-163e-49c5-b0b2-340d0224e61a/r) |
 | Demo video | _add link_ |
 
 ## Two brains
