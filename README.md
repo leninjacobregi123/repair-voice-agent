@@ -114,7 +114,7 @@ uv run pytest tests/live_llm.py   # the language model, only for BRAIN=llm
 | 10 fine-tuning samples | [data/finetune_samples.jsonl](data/finetune_samples.jsonl) |
 | FAQ and price list | [data/faq.md](data/faq.md) |
 | LangSmith traces | [Successful run](https://smith.langchain.com/public/ef14aa68-9e4b-4842-b111-5848e310aff6/r), [failed run](https://smith.langchain.com/public/81d32491-163e-49c5-b0b2-340d0224e61a/r) |
-| Demo video | _add link_ |
+| Demo video | [Watch on YouTube](https://youtu.be/fPdTvDHRoXQ) (3 minutes) |
 
 ## Two brains
 
